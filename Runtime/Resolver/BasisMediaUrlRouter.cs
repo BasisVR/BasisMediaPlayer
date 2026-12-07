@@ -73,6 +73,31 @@ public static partial class BasisMediaUrlRouter
     /// <summary>Removes a resolver registered via <see cref="Register"/>. Returns false if it wasn't registered.</summary>
     public static bool Unregister(IBasisVideoResolver resolver) => Resolvers.Remove(resolver);
 
+    [NoAutoStaticsCleanup] private static readonly List<string> InternalSchemes = new List<string>();
+    public static void RegisterInternalScheme(string prefix)
+    {
+        if (string.IsNullOrEmpty(prefix) || InternalSchemes.Contains(prefix))
+        {
+            return;
+        }
+        InternalSchemes.Add(prefix);
+    }
+    public static bool IsInternalUrl(string url)
+    {
+        if (string.IsNullOrEmpty(url))
+        {
+            return false;
+        }
+        for (int i = 0; i < InternalSchemes.Count; i++)
+        {
+            if (url.StartsWith(InternalSchemes[i], StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // Delimiters that end the path portion of a URL (query / fragment), hoisted so
     // IsDirectlyPlayable doesn't allocate a char[] per call.
     [NoAutoStaticsCleanup] private static readonly char[] PathEnd = { '?', '#' };
@@ -114,7 +139,7 @@ public static partial class BasisMediaUrlRouter
     public static bool IsDirectlyPlayable(string url)
     {
         if (string.IsNullOrEmpty(url)) return false;
-        if (BasisMediaClipProtocol.IsClipUrl(url)) return false;
+        if (BasisMediaClipProtocol.IsClipUrl(url) || IsInternalUrl(url)) return false;
 
         bool isHttp = url.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
                    || url.StartsWith("https://", StringComparison.OrdinalIgnoreCase);

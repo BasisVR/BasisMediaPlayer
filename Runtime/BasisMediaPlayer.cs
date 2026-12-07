@@ -995,6 +995,11 @@ public partial class BasisMediaPlayer : MonoBehaviour, IBasisPcmSource
         if (BasisMediaUrlRouter.TryResolveAndLoad(this, sourceUrl))
             return;
         LoadPending = false;
+        if (BasisMediaUrlRouter.IsInternalUrl(sourceUrl))
+        {
+            ReportLoadError(new NotSupportedException($"nothing installed opens '{BasisMediaUrlRouter.Redact(sourceUrl)}'"));
+            return;
+        }
         OpenStreams(sourceUrl, null);
     }
 
@@ -1032,7 +1037,8 @@ public partial class BasisMediaPlayer : MonoBehaviour, IBasisPcmSource
         => !string.IsNullOrWhiteSpace(sourceUrl)
            && (string.Equals(sourceUrl, _approvedUrl, StringComparison.Ordinal)
                || BasisTrustedUrls.IsTrusted(sourceUrl)
-               || BasisMediaClipProtocol.IsClipUrl(sourceUrl));
+               || BasisMediaClipProtocol.IsClipUrl(sourceUrl)
+               || BasisMediaUrlRouter.IsInternalUrl(sourceUrl));
 
     /// <summary>
     /// Calls <paramref name="open"/> with the normalised URL once the user has
