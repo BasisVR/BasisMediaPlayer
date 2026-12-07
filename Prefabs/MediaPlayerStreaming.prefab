@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 6131995112271174821}
   - component: {fileID: 8784094859471152664}
   - component: {fileID: 1211907220076742265}
+  - component: {fileID: 8776084679173940995}
   m_Layer: 0
   m_Name: CaptionText
   m_TagString: Untagged
@@ -109,7 +110,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 0
+  m_TextWrappingMode: 1
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -137,6 +138,26 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &8776084679173940995
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 199438153068521520}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
+  m_IgnoreLayout: 0
+  m_MinWidth: -1
+  m_MinHeight: -1
+  m_PreferredWidth: 1200
+  m_PreferredHeight: -1
+  m_FlexibleWidth: -1
+  m_FlexibleHeight: -1
+  m_LayoutPriority: 1
 --- !u!1 &2594933269337210058
 GameObject:
   m_ObjectHideFlags: 0
@@ -342,7 +363,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2265814159907839490}
   - component: {fileID: 136030129054553920}
-  - component: {fileID: 4300968560286109803}
+  - component: {fileID: 4700000000000000001}
   - component: {fileID: 1325980082505240854}
   m_Layer: 8
   m_Name: Stereo Downmix
@@ -375,7 +396,7 @@ AudioSource:
   m_GameObject: {fileID: 6715880030743322348}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 6216228358845890117, guid: 1ff7d045b2e32054aad6c5815495d8b8, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 1
@@ -383,8 +404,8 @@ AudioSource:
   m_Pitch: 1
   Loop: 0
   Mute: 0
-  Spatialize: 0
-  SpatializePostEffects: 0
+  Spatialize: 1
+  SpatializePostEffects: 1
   Priority: 128
   DopplerLevel: 1
   MinDistance: 1
@@ -463,7 +484,7 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
---- !u!114 &4300968560286109803
+--- !u!114 &4700000000000000001
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -472,83 +493,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 6715880030743322348}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 59c3684b22f00604a97bb68037fcf4cd, type: 3}
+  m_Script: {fileID: 11500000, guid: bd4d9af99b4353142af4b7bdd5c2b853, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: SteamAudioUnity::SteamAudio.SteamAudioSource
-  directBinaural: 1
-  interpolation: 0
-  perspectiveCorrection: 0
-  distanceAttenuation: 1
-  distanceAttenuationInput: 1
-  distanceAttenuationValue: 1
-  airAbsorption: 1
-  airAbsorptionInput: 0
-  airAbsorptionLow: 1
-  airAbsorptionMid: 1
-  airAbsorptionHigh: 1
-  directivity: 0
-  directivityInput: 0
-  dipoleWeight: 0
-  dipolePower: 0
-  directivityValue: 1
-  occlusion: 1
-  occlusionInput: 0
-  occlusionType: 0
-  occlusionRadius: 1
-  occlusionSamples: 16
-  occlusionValue: 1
-  transmission: 1
-  transmissionType: 0
-  transmissionInput: 0
-  transmissionLow: 1
-  transmissionMid: 1
-  transmissionHigh: 1
-  maxTransmissionSurfaces: 1
-  directMixLevel: 1
-  reflections: 0
-  reflectionsType: 0
-  useDistanceCurveForReflections: 0
-  currentBakedSource: {fileID: 0}
-  reverbTimeLow: 0
-  reverbTimeMid: 0
-  reverbTimeHigh: 0
-  hybridReverbEQLow: 1
-  hybridReverbEQMid: 1
-  hybridReverbEQHigh: 1
-  hybridReverbDelay: 0
-  applyHRTFToReflections: 0
-  reflectionsMixLevel: 1
-  pathing: 0
-  pathingProbeBatch: {fileID: 0}
-  pathValidation: 1
-  findAlternatePaths: 1
-  pathingEQ:
-  - 1
-  - 1
-  - 1
-  pathingSH:
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  applyHRTFToPathing: 0
-  pathingMixLevel: 1
-  mAudioSource: {fileID: 0}
-  Transform: {fileID: 0}
-  IsUnityEngineUsed: 0
-  AllowsUpdateParameters: 0
+  m_EditorClassIdentifier: BasisMediaPlayer::BasisMediaPlayerAudioTap
 --- !u!114 &1325980082505240854
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -562,6 +509,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: BasisMediaPlayer::BasisMediaAudioChannel
   Channel: 100
+  AnalysisFeed: 0
+  AnalysisFeedLatency: 0.05
 --- !u!1 &8238937759899344198
 GameObject:
   m_ObjectHideFlags: 0
@@ -574,10 +523,9 @@ GameObject:
   - component: {fileID: 4059703950178073882}
   - component: {fileID: 2175069498620534285}
   - component: {fileID: 6120556251235419922}
-  - component: {fileID: 2005237590012059063}
   - component: {fileID: 1325980082505240853}
   - component: {fileID: 2859578426207650292}
-  - component: {fileID: 5505517674190816405}
+  - component: {fileID: 1902355041766531870}
   - component: {fileID: 4061480472500249022}
   - component: {fileID: 3404733239259574964}
   - component: {fileID: 2558915426334022879}
@@ -600,7 +548,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
+  m_LocalScale: {x: 0.25, y: 0.25, z: 0.25}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2265814159907839490}
@@ -676,56 +624,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6c0487c8e6fbc9043bae759defbb9b06, type: 3}
   m_Name: 
   m_EditorClassIdentifier: BasisMediaPlayer::BasisMediaPlayer
-  DisplayName: Main Media Player
-  MaxQueueLength: 64
-  OverflowPolicy: 0
-  LateFrameSkipUs: 0
-  BufferMode: 0
-  BufferMilliseconds: 240
-  AutoPlayOnSourceAssigned: 1
-  StopOnDisable: 1
-  Loop: 0
-  LoopRestartDelaySeconds: 0
-  PresentationOffsetUs: 0
-  Volume: 1
-  Mute: 0
-  PlaybackRate: 1
-  captionsEnabled: 0
-  captionTextOpacity: 1
-  captionBackgroundOpacity: 0.5
-  StopAfterSeconds: 0
-  FlipVerticallyForScreenshot: 0
-  DvrEnabled: 0
-  DvrWindowSeconds: 10
-  VerboseLogging: 0
-  runtimeIsPlaying: 0
-  runtimeIsPaused: 0
-  runtimeIsPrepared: 0
-  runtimeQueuedFrames: 0
-  runtimeCurrentMediaTimeUs: 0
-  runtimePresentedFrameCount: 0
-  runtimeOverflowDrops: 0
-  runtimeCatchUpSkips: 0
-  runtimeLateSkips: 0
-  runtimeFormatErrors: 0
-  runtimeVideoSize: {x: 0, y: 0}
---- !u!114 &2005237590012059063
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8238937759899344198}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9b44864d73d66054f8bf1d87375c121a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: BasisMediaPlayer::BasisMediaPlayerStreaming
-  StreamUrl: 
-  AutoSelectPerPlatform: 1
-  PcUrl: 
-  QuestUrl: 
-  ConfigureOnStart: 1
+  url: 
+  perPlatformUrls: 0
+  androidUrl: 
+  playOnStart: 1
+  bufferDepthMs: 0
+  liveness: 0
+  audioLeadingStart: 0
+  maxDivergenceMs: 0
+  allowLocalAddresses: 0
+  engineCapture: 0
+  engineCaptureFileName: 
 --- !u!114 &1325980082505240853
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -764,16 +673,19 @@ MonoBehaviour:
   MaterialIndex: 0
   TexturePropertyName: _BaseMap
   UseSharedMaterial: 0
-  AdditionalTargets: []
+  AdditionalTargets:
+  - Renderer: {fileID: 2175069498620534285}
+    MaterialIndex: 0
+    TexturePropertyName: _EmissionMap
   PlaceholderTexture: {fileID: 2800000, guid: 93f0d4f9be07b5e4094ac46f24473eb1, type: 3}
   RestorePlaceholderOnEnded: 1
   FlipVertically: 0
   FlipHorizontally: 0
   ProjectionMode: 0
   StereoEye: 0
-  AspectMode: 0
+  AspectMode: 2
   DisplayAspectOverride: 0
---- !u!114 &5505517674190816405
+--- !u!114 &1902355041766531870
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -791,7 +703,8 @@ MonoBehaviour:
   CurrentOwnerId: 0
   AdminOnly: 0
   AllowAnyoneToTakeControl: 1
-  DriftSeekThresholdSeconds: 0
+  AnyoneCanControl: 0
+  PositionHeartbeatSeconds: 3
   VerboseLogging: 0
 --- !u!114 &4061480472500249022
 MonoBehaviour:
@@ -811,6 +724,16 @@ MonoBehaviour:
     AssetBundleIcon: {fileID: 0}
     Tags:
     - MediaPlayer
+    ContentGroupId: 
+  SpawnMetaData:
+    Placement: 0
+    Hand: 0
+    HasCustomDistance: 0
+    Distance: 1.5
+    HasCustomScale: 0
+    UniformScale: 1
+    AlignToSurface: 1
+    FaceThePlayer: 0
 --- !u!114 &3404733239259574964
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -850,6 +773,8 @@ MonoBehaviour:
   KinematicWhileInteracting: 1
   CanSelfSteal: 1
   LerpToHandOnPickup: 1
+  WeldToHand: 1
+  GripPoint: {fileID: 0}
   ShowHighlightOnHover: 1
   DesktopRotateSpeed: 0.1
   DesktopZoopSpeed: 0.2
@@ -860,6 +785,8 @@ MonoBehaviour:
   interactEndLinearVelocityMultiplier: 0
   minAngularVelocity: 0
   interactEndAngularVelocityMultiplier: 0
+  throwWindowSeconds: 0.05
+  throwLookbackSeconds: 0.15
   RigidRef: {fileID: 7733138127675236971}
   InputConstraint:
     rid: 8257204327381467259
@@ -926,7 +853,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 8238937759899344198}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d2aa9116619ed954aa8e19d984b58ada, type: 3}
+  m_Script: {fileID: 11500000, guid: 52a9ea38cfa7aca4ebec1aec993bbb64, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Basis Framework::BasisPickupSyncNetworking
   HasNetworkID: 0

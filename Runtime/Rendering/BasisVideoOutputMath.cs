@@ -65,15 +65,19 @@ public static class BasisVideoOutputMath
         {
             case BasisVideoAspectMode.FitInside:
             {
+                // Letterbox: fit the whole source inside the screen and fill the rest
+                // with bars. The bar axis scales > 1 so the sampled UV runs outside
+                // [0,1] there, which the video shader paints black. (A scale < 1 would
+                // crop toward the centre instead of adding bars.)
                 if (videoAspect > displayAspect)
                 {
-                    float s = displayAspect / videoAspect;
+                    float s = videoAspect / displayAspect;
                     scale = new Vector2(1f, s);
                     offset = new Vector2(0f, (1f - s) * 0.5f);
                 }
                 else
                 {
-                    float s = videoAspect / displayAspect;
+                    float s = displayAspect / videoAspect;
                     scale = new Vector2(s, 1f);
                     offset = new Vector2((1f - s) * 0.5f, 0f);
                 }
@@ -137,8 +141,20 @@ public static class BasisVideoOutputMath
         offset.x = offset.x - scale.x;
         offset.y = offset.y - scale.y;
     }
+
+    public static void ApplyFlips(bool vertical, bool horizontal, ref Vector2 scale, ref Vector2 offset)
+    {
+        if (vertical && horizontal) ApplyBothFlip(ref scale, ref offset);
+        else if (vertical) ApplyVerticalFlip(ref scale, ref offset);
+        else if (horizontal) ApplyHorizontalFlip(ref scale, ref offset);
+    }
 }
 
+/// <summary>Per-output colour adjustment. Serializable because both output sinks
+/// expose it as an inspector field and the SDK inspector binds a PropertyField to
+/// it; without the attribute Unity skips the field, the binding cannot resolve and
+/// the values are unreachable to a world author.</summary>
+[System.Serializable]
 public struct BasisVideoPicture
 {
     [Range(0f, 2f)] public float Brightness;
