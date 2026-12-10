@@ -187,6 +187,26 @@ unsafe extern "C" {
 unsafe extern "C" {
     pub(crate) fn CVPixelBufferGetWidth(buffer: CVPixelBufferRef) -> usize;
     pub(crate) fn CVPixelBufferGetHeight(buffer: CVPixelBufferRef) -> usize;
+    pub(crate) fn CVPixelBufferCreate(
+        allocator: CFAllocatorRef,
+        width: usize,
+        height: usize,
+        format: u32,
+        attributes: CFDictionaryRef,
+        out: *mut CVPixelBufferRef,
+    ) -> i32;
+    pub(crate) fn CVPixelBufferLockBaseAddress(buffer: CVPixelBufferRef, flags: u64) -> i32;
+    pub(crate) fn CVPixelBufferUnlockBaseAddress(buffer: CVPixelBufferRef, flags: u64) -> i32;
+    pub(crate) fn CVPixelBufferGetBaseAddressOfPlane(
+        buffer: CVPixelBufferRef,
+        plane: usize,
+    ) -> *mut c_void;
+    pub(crate) fn CVPixelBufferGetBytesPerRowOfPlane(
+        buffer: CVPixelBufferRef,
+        plane: usize,
+    ) -> usize;
+    #[link_name = "kCVPixelBufferIOSurfacePropertiesKey"]
+    pub(crate) static IOSURFACE_PROPERTIES: CFStringRef;
     #[link_name = "kCVImageBufferColorPrimaries_ITU_R_709_2"]
     pub(crate) static PRIMARIES_709: CFStringRef;
     #[link_name = "kCVImageBufferTransferFunction_ITU_R_709_2"]

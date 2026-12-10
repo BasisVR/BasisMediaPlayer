@@ -316,3 +316,127 @@ fn capture_audio(shared: &Arc<Shared>, target: Target) -> Result<(), CaptureErro
     }
     Ok(())
 }
+
+pub(crate) fn feed_encoder(
+    config: &crate::CaptureConfig,
+    _source: (u32, u32),
+    out: (u32, u32),
+    bitrate_kbps: u32,
+) -> Result<Box<dyn crate::feed::FrameEncoder>, CaptureError> {
+    let encoder = VtEncoder::open(
+        config.encoder,
+        out,
+        config.fps,
+        bitrate_kbps,
+        (config.fps * config.keyframe_interval_ms / 1000).max(1),
+    )?;
+    // SAFETY: an empty CoreFoundation dictionary, released in FeedEncoder's drop.
+    let empty = unsafe { dictionary(&[]) };
+    // SAFETY: both are live CoreFoundation objects; the dictionary retains them.
+    let attributes = unsafe { dictionary(&[(ffi::IOSURFACE_PROPERTIES.cast(), empty.cast())]) };
+    // SAFETY: the new dictionary holds its own reference to empty.
+    unsafe { core_foundation_sys::base::CFRelease(empty.cast()) };
+    Ok(Box::new(FeedEncoder {
+        encoder,
+        out,
+        nv12: Vec::new(),
+        attributes,
+    }))
+}
+
+struct FeedEncoder {
+    encoder: VtEncoder,
+    out: (u32, u32),
+    nv12: Vec<u8>,
+    attributes: CFDictionaryRef,
+}
+
+impl FeedEncoder {
+    fn pixel(&self) -> Result<Pixel, CaptureError> {
+        let (w, h) = (self.out.0 as usize, self.out.1 as usize);
+        let mut buffer: ffi::CVPixelBufferRef = std::ptr::null_mut();
+        // SAFETY: the attributes dictionary is live and buffer is writable.
+        let status = unsafe {
+            ffi::CVPixelBufferCreate(
+                kCFAllocatorDefault,
+                w,
+                h,
+                ffi::PIXEL_420V,
+                self.attributes,
+                &mut buffer,
+            )
+        };
+        if status != 0 || buffer.is_null() {
+            return Err(CaptureError(format!(
+                "CVPixelBufferCreate failed ({status})"
+            )));
+        }
+        let pixel = Pixel(buffer);
+        // SAFETY: the buffer is locked for the copies and each row write stays
+        // inside the plane's height and bytes per row.
+        unsafe {
+            if ffi::CVPixelBufferLockBaseAddress(buffer, 0) != 0 {
+                return Err(CaptureError("CVPixelBufferLockBaseAddress failed".into()));
+            }
+            for (plane, rows, offset) in [(0usize, h, 0usize), (1, h / 2, w * h)] {
+                let base = ffi::CVPixelBufferGetBaseAddressOfPlane(buffer, plane).cast::<u8>();
+                let pitch = ffi::CVPixelBufferGetBytesPerRowOfPlane(buffer, plane);
+                if base.is_null() || pitch < w {
+                    continue;
+                }
+                for y in 0..rows {
+                    std::ptr::copy_nonoverlapping(
+                        self.nv12.as_ptr().add(offset + y * w),
+                        base.add(y * pitch),
+                        w,
+                    );
+                }
+            }
+            ffi::CVPixelBufferUnlockBaseAddress(buffer, 0);
+        }
+        Ok(pixel)
+    }
+}
+
+impl crate::feed::FrameEncoder for FeedEncoder {
+    fn name(&self) -> String {
+        self.encoder.name()
+    }
+
+    fn hardware(&self) -> bool {
+        self.encoder.hardware()
+    }
+
+    fn set_bitrate(&mut self, kbps: u32) {
+        self.encoder.set_bitrate(kbps);
+    }
+
+    fn encode(
+        &mut self,
+        frame: &crate::feed::Rgba<'_>,
+        pts_us: i64,
+        key: bool,
+        out: &mut Vec<crate::EncodedVideo>,
+    ) -> Result<bool, CaptureError> {
+        let source = crate::convert::Source {
+            width: frame.width,
+            height: frame.height,
+            stride: frame.width * 4,
+            order: crate::convert::Order::Rgb,
+            data: frame.data,
+        };
+        if !crate::convert::to_nv12(&source, self.out.0, self.out.1, &mut self.nv12) {
+            return Ok(false);
+        }
+        let pixel = self.pixel()?;
+        out.extend(self.encoder.encode(pixel.0, pts_us, key)?);
+        Ok(true)
+    }
+}
+
+impl Drop for FeedEncoder {
+    fn drop(&mut self) {
+        // SAFETY: created in feed_encoder and released once.
+        unsafe { core_foundation_sys::base::CFRelease(self.attributes.cast()) };
+    }
+}

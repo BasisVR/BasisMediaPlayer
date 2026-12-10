@@ -363,6 +363,52 @@ pub extern "C" fn bm_capture_wait(handle: u64, timeout_ms: u32) -> i32 {
 }
 
 #[unsafe(no_mangle)]
+pub extern "C" fn bm_capture_camera_supported() -> u32 {
+    catch_unwind(media_capture::camera_supported)
+        .map(u32::from)
+        .unwrap_or(0)
+}
+
+/// # Safety
+/// `data` must point to `len` readable bytes.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bm_capture_push_frame(
+    handle: u64,
+    data: *const u8,
+    len: usize,
+    width: u32,
+    height: u32,
+    stride: u32,
+    flags: u32,
+) -> i32 {
+    catch_unwind(AssertUnwindSafe(|| {
+        if data.is_null() || len == 0 {
+            return BM_ERR_INVALID_ARG;
+        }
+        let Some(entry) = capture_entry(handle) else {
+            return BM_ERR_INVALID_HANDLE;
+        };
+        // SAFETY: caller contract: data points to len readable bytes for the
+        // duration of this call; the feed copies them.
+        let bytes = unsafe { std::slice::from_raw_parts(data, len) };
+        let frame = media_capture::Frame {
+            data: bytes,
+            width,
+            height,
+            stride,
+            bottom_up: flags & 1 != 0,
+        };
+        let guard = entry.capture.lock().unwrap_or_else(|e| e.into_inner());
+        match guard.as_ref() {
+            Some(capture) if capture.push_frame(frame) => BM_OK,
+            Some(_) => BM_ERR_INVALID_ARG,
+            None => BM_ERR_INVALID_HANDLE,
+        }
+    }))
+    .unwrap_or(BM_ERR_PANIC)
+}
+
+#[unsafe(no_mangle)]
 pub extern "C" fn bm_capture_request_keyframe(handle: u64) -> i32 {
     let Some(entry) = capture_entry(handle) else {
         return BM_ERR_INVALID_HANDLE;
@@ -423,6 +469,9 @@ mod tests {
         let read =
             unsafe { bm_capture_read_video(u64::MAX, buf.as_mut_ptr(), buf.len(), &mut info) };
         assert_eq!(read, BM_ERR_INVALID_HANDLE);
+        // SAFETY: as above.
+        let fed = unsafe { bm_capture_push_frame(u64::MAX, buf.as_ptr(), buf.len(), 1, 1, 4, 0) };
+        assert_eq!(fed, BM_ERR_INVALID_HANDLE);
         // SAFETY: as above.
         let pushed =
             unsafe { bm_session_push_video(u64::MAX, buf.as_ptr(), buf.len(), 0, 1, 2, 2) };
