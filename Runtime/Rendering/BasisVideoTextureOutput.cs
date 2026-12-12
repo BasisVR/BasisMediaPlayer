@@ -118,6 +118,7 @@ public sealed class BasisVideoTextureOutput : MonoBehaviour, IBasisMediaTickCons
         GL.sRGBWrite = sRGBWrite;
         RenderTexture.active = active;
         filledTarget = TargetTexture;
+        Basis.Scripts.Common.BasisProtectedTextures.Follow(source, TargetTexture);
     }
 
     // In a Linear project the write converts to sRGB only while GL.sRGBWrite is
@@ -141,5 +142,6 @@ public sealed class BasisVideoTextureOutput : MonoBehaviour, IBasisMediaTickCons
         GL.Clear(false, true, colour);
         GL.sRGBWrite = sRGBWrite;
         RenderTexture.active = active;
+        Basis.Scripts.Common.BasisProtectedTextures.Unfollow(TargetTexture);
     }
 }
