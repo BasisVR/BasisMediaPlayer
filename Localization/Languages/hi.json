@@ -1,0 +1,362 @@
+{
+  "code": "hi",
+  "nativeName": "हिन्दी",
+  "entries": [
+    {
+      "key": "settings.media.title",
+      "value": "मीडिया प्लेयर"
+    },
+    {
+      "key": "settings.media.description",
+      "value": "इस मशीन पर मीडिया प्लेयर वीडियो को कैसे डिकोड करते हैं। ये प्रति-मशीन सेटिंग्स हैं; ये किसी वर्ल्ड का हिस्सा नहीं हैं।"
+    },
+    {
+      "key": "settings.media.decode",
+      "value": "डिकोड प्राथमिकता"
+    },
+    {
+      "key": "settings.media.decode.tooltip",
+      "value": "मीडिया प्लेयर डिकोड का कौन-सा रास्ता अपना सकता है। अगली बार कोई सोर्स खुलने पर लागू होता है।"
+    },
+    {
+      "key": "settings.media.decode.hardwareFallback",
+      "value": "हार्डवेयर, न हो तो सॉफ़्टवेयर"
+    },
+    {
+      "key": "settings.media.decode.hardwareOnly",
+      "value": "केवल हार्डवेयर"
+    },
+    {
+      "key": "settings.media.decode.softwareOnly",
+      "value": "केवल सॉफ़्टवेयर"
+    },
+    {
+      "key": "settings.media.maxActive",
+      "value": "एक साथ मीडिया प्लेयर"
+    },
+    {
+      "key": "settings.media.maxActive.tooltip",
+      "value": "एक साथ कितने मीडिया प्लेयर चल सकते हैं। सबसे दूर वाले रुक जाते हैं और जब आप उनके पास वापस जाते हैं तो फिर से शुरू हो जाते हैं। 0 सीमा हटा देता है, जिसकी कीमत हेडसेट पर आपको बैंडविड्थ और फ़्रेम रेट के रूप में चुकानी पड़ेगी।"
+    },
+    {
+      "key": "settings.media.bufferDepth",
+      "value": "डिफ़ॉल्ट बफ़र गहराई (ms)"
+    },
+    {
+      "key": "settings.media.bufferDepth.tooltip",
+      "value": "चलाने से पहले कितना मीडिया रोककर रखा जाता है, ताकि कमज़ोर कनेक्शन को झेला जा सके। यह हर उस मीडिया प्लेयर पर लागू होता है जिसे आपने मीडिया प्लेयर पैनल से अलग से ट्यून नहीं किया है। 0 का अर्थ ऑटो है, जो कनेक्शन से खुद हिसाब लगाता है और लगभग सभी के लिए सही विकल्प है। इसे बढ़ाने से प्लेबैक ज़्यादा स्थिर होता है लेकिन शुरू होने में देर लगती है।"
+    },
+    {
+      "key": "settings.media.captions",
+      "value": "कैप्शन डिफ़ॉल्ट रूप से चालू"
+    },
+    {
+      "key": "settings.media.captions.tooltip",
+      "value": "क्या कैप्शन उस मीडिया प्लेयर पर दिखाए जाएँ जिसके लिए आपने अलग से तय नहीं किया है। किसी भी एक प्लेयर को इसे बदले बिना मीडिया प्लेयर पैनल से चालू या बंद किया जा सकता है।"
+    },
+    {
+      "key": "settings.media.captionTextOpacity",
+      "value": "डिफ़ॉल्ट कैप्शन टेक्स्ट अपारदर्शिता"
+    },
+    {
+      "key": "settings.media.captionBackgroundOpacity",
+      "value": "डिफ़ॉल्ट कैप्शन पृष्ठभूमि अपारदर्शिता"
+    },
+    {
+      "key": "settings.media.engine.title",
+      "value": "इंजन"
+    },
+    {
+      "key": "settings.media.engine.available",
+      "value": "{0} • {1} हार्डवेयर वीडियो रास्ते, {2} सॉफ़्टवेयर"
+    },
+    {
+      "key": "settings.media.engine.unavailable",
+      "value": "इस प्लेटफ़ॉर्म पर इंजन उपलब्ध नहीं है।"
+    },
+    {
+      "key": "mediaClip.defaultName",
+      "value": "वीडियो क्लिप"
+    },
+    {
+      "key": "mediaClip.defaultAudioName",
+      "value": "ऑडियो क्लिप"
+    },
+    {
+      "key": "mediaClip.panel.play",
+      "value": "चलाएँ"
+    },
+    {
+      "key": "mediaClip.panel.pause",
+      "value": "रोकें"
+    },
+    {
+      "key": "mediaClip.panel.restart",
+      "value": "फिर से शुरू करें"
+    },
+    {
+      "key": "mediaClip.panel.remove",
+      "value": "हटाएँ"
+    },
+    {
+      "key": "mediaClip.panel.hide",
+      "value": "छिपाएँ"
+    },
+    {
+      "key": "mediaClip.panel.confirmRemove",
+      "value": "पक्का?"
+    },
+    {
+      "key": "mediaClip.status.receiving",
+      "value": "प्राप्त हो रहा है {0}%"
+    },
+    {
+      "key": "mediaClip.status.preparing",
+      "value": "तैयारी हो रही है"
+    },
+    {
+      "key": "mediaClip.status.waiting",
+      "value": "शेयर करने वाले का इंतज़ार है"
+    },
+    {
+      "key": "mediaClip.status.failed",
+      "value": "यह क्लिप प्राप्त नहीं हो सकी"
+    },
+    {
+      "key": "mediaClip.status.sharedBy",
+      "value": "{0} द्वारा शेयर किया गया"
+    },
+    {
+      "key": "mediaClip.popup.title",
+      "value": "क्लिप शेयर नहीं हुई"
+    },
+    {
+      "key": "mediaClip.popup.accept",
+      "value": "ठीक है"
+    },
+    {
+      "key": "mediaClip.popup.locked",
+      "value": "इस इंस्टेंस में मीडिया प्लेयर एक एडमिन ने लॉक कर दिए हैं।"
+    },
+    {
+      "key": "mediaClip.popup.unsupportedPlatform",
+      "value": "इस प्लेटफ़ॉर्म से वीडियो और ऑडियो क्लिप शेयर नहीं की जा सकतीं।"
+    },
+    {
+      "key": "mediaClip.popup.limit",
+      "value": "आप एक साथ अधिकतम {0} क्लिप शेयर कर सकते हैं। नई क्लिप शेयर करने के लिए कोई एक हटाएँ।"
+    },
+    {
+      "key": "mediaClip.popup.readFailed",
+      "value": "{0} को पढ़ा नहीं जा सका: {1}"
+    },
+    {
+      "key": "mediaClip.popup.tooLarge",
+      "value": "{0} का आकार {1} है। क्लिप अधिकतम {2} की हो सकती है।"
+    },
+    {
+      "key": "mediaClip.popup.notVideo",
+      "value": "{0} ऐसी वीडियो या ऑडियो फ़ाइल नहीं है जिसे मीडिया प्लेयर खोल सके।"
+    },
+    {
+      "key": "mediaClip.panel.show",
+      "value": "दिखाएँ"
+    },
+    {
+      "key": "mediaClip.panel.save",
+      "value": "सहेजें"
+    },
+    {
+      "key": "mediaClip.panel.saving",
+      "value": "सहेजा जा रहा है"
+    },
+    {
+      "key": "mediaClip.panel.saved",
+      "value": "सहेजा गया"
+    },
+    {
+      "key": "mediaClip.panel.saveFailed",
+      "value": "सहेजा नहीं जा सका"
+    },
+    {
+      "key": "mediaClip.panel.removeForMe",
+      "value": "मेरे लिए हटाएँ"
+    },
+    {
+      "key": "mediaClip.panel.sharedByYou",
+      "value": "आपके द्वारा शेयर किया गया"
+    },
+    {
+      "key": "mediaClip.panel.unknownSharer",
+      "value": "कोई"
+    },
+    {
+      "key": "mediaClip.panel.details",
+      "value": "{0} · {1}"
+    },
+    {
+      "key": "mediaClip.status.hidden",
+      "value": "आपके लिए छिपाई गई"
+    },
+    {
+      "key": "mediaClip.status.locked",
+      "value": "वीडियो और ऑडियो क्लिप एक एडमिन ने लॉक कर दी हैं"
+    },
+    {
+      "key": "mediaClip.popup.clipsLocked",
+      "value": "एक एडमिन ने इस इंस्टेंस में वीडियो और ऑडियो क्लिप शेयर करना बंद कर दिया है।"
+    },
+    {
+      "key": "settings.media.clips.title",
+      "value": "शेयर की गई वीडियो और ऑडियो क्लिप"
+    },
+    {
+      "key": "settings.media.clips.description",
+      "value": "वे वीडियो और ऑडियो फ़ाइलें जिन्हें खिलाड़ी वर्ल्ड में पेस्ट या ड्रॉप करते हैं।"
+    },
+    {
+      "key": "settings.media.clips.accept",
+      "value": "शेयर की गई क्लिप प्राप्त करें"
+    },
+    {
+      "key": "settings.media.clips.accept.tooltip",
+      "value": "दूसरे खिलाड़ियों की शेयर की गई वीडियो और ऑडियो क्लिप डाउनलोड करके चलाएँ। बंद होने पर नई क्लिप अनदेखी की जाती हैं और जो पहले से यहाँ हैं वे बनी रहती हैं।"
+    },
+    {
+      "key": "mediaClip.panel.keptBy",
+      "value": "{1} के जाने के बाद अब {0} के पास"
+    },
+    {
+      "key": "mediaClip.panel.keptByYou",
+      "value": "{0} के जाने के बाद यह अब आपके पास है"
+    },
+    {
+      "key": "mediaClip.panel.adoptFailed",
+      "value": "इसे आपके नाम नहीं किया जा सका ({0}), इसलिए नए आने वालों को यह नहीं मिलेगा"
+    },
+    {
+      "key": "mediaClip.panel.adoptFailed.missingFile",
+      "value": "फ़ाइल अब यहाँ नहीं है"
+    },
+    {
+      "key": "settings.media.clips.persistence",
+      "value": "मीडिया बनाए रखें"
+    },
+    {
+      "key": "settings.media.clips.persistence.tooltip",
+      "value": "आपके जाने पर आपकी शेयर की गई तस्वीरें और वीडियो या ऑडियो क्लिप यहीं छोड़ दें। कोई दूसरा खिलाड़ी उन्हें सँभाल लेता है और वे सबके जाने तक बनी रहती हैं। बंद होने पर वे आपके साथ ही हट जाती हैं।"
+    },
+    {
+      "key": "settings.media.clips.volume",
+      "value": "शेयर की गई क्लिप का वॉल्यूम"
+    },
+    {
+      "key": "settings.media.clips.volume.tooltip",
+      "value": "हर शेयर की गई क्लिप का शुरुआती वॉल्यूम। क्लिप के नीचे वाला वॉल्यूम स्लाइडर उस क्लिप का वॉल्यूम केवल आपके लिए बदलता है।"
+    },
+    {
+      "key": "mediaPlayer.web.unsupportedTransport",
+      "value": "इस तरह की स्ट्रीम (RTSP, RIST, SRT और इनके जैसी) वेब प्लेयर में नहीं चल सकती। http(s) वीडियो, HLS प्लेलिस्ट या WHEP स्ट्रीम का उपयोग करें, या डेस्कटॉप ऐप में देखें।"
+    },
+    {
+      "key": "mediaPlayer.web.localFile",
+      "value": "इस कंप्यूटर की फ़ाइलें वेब प्लेयर में पते से नहीं खोली जा सकतीं।"
+    },
+    {
+      "key": "mediaPlayer.web.localAddress",
+      "value": "यह वीडियो स्थानीय नेटवर्क के पते पर है, जिसे वेब प्लेयर नहीं खोलता।"
+    },
+    {
+      "key": "mediaPlayer.web.cors",
+      "value": "इस वीडियो को होस्ट करने वाला सर्वर इसे वेब प्लेयर में दिखाने की अनुमति नहीं देता (वह CORS हेडर नहीं भेजता)। होस्ट को क्रॉस-ओरिजिन अनुरोधों की अनुमति देनी होगी, या आप डेस्कटॉप ऐप में देख सकते हैं।"
+    },
+    {
+      "key": "mediaPlayer.web.network",
+      "value": "वीडियो लोड नहीं हो सका। पता और अपना कनेक्शन जाँचें।"
+    },
+    {
+      "key": "mediaPlayer.web.format",
+      "value": "यह ब्राउज़र इस वीडियो फ़ॉर्मेट को नहीं चला सकता।"
+    },
+    {
+      "key": "mediaPlayer.web.decode",
+      "value": "यह ब्राउज़र वीडियो को डिकोड नहीं कर सका।"
+    },
+    {
+      "key": "mediaPlayer.web.hls",
+      "value": "यह ब्राउज़र HLS स्ट्रीम नहीं चला सकता।"
+    },
+    {
+      "key": "mediaPlaylist.owned",
+      "value": "{0} की प्लेलिस्ट"
+    },
+    {
+      "key": "mediaPlaylist.count",
+      "value": "{1} में से {0} क्लिप"
+    },
+    {
+      "key": "mediaPlaylist.countOne",
+      "value": "1 क्लिप"
+    },
+    {
+      "key": "mediaPlaylist.insert",
+      "value": "जोड़ें"
+    },
+    {
+      "key": "mediaPlaylist.insertRelease",
+      "value": "जोड़ने के लिए छोड़ें"
+    },
+    {
+      "key": "mediaPlaylist.insertHint",
+      "value": "शेयर की गई वीडियो या ऑडियो क्लिप को खींचकर इस बटन पर लाएँ"
+    },
+    {
+      "key": "mediaPlaylist.insertReleaseHint",
+      "value": "यह प्लेलिस्ट के अंत में जुड़ेगी"
+    },
+    {
+      "key": "mediaPlaylist.insertHelp",
+      "value": "शेयर की गई वीडियो या ऑडियो क्लिप उठाएँ और उसे इस बटन के ऊपर छोड़ दें।"
+    },
+    {
+      "key": "mediaPlaylist.full",
+      "value": "यह प्लेलिस्ट भर गई है ({0} क्लिप)।"
+    },
+    {
+      "key": "mediaPlaylist.empty",
+      "value": "प्लेलिस्ट खाली है। वीडियो या ऑडियो क्लिप जोड़ने के लिए उसे “जोड़ें” पर छोड़ें।"
+    },
+    {
+      "key": "mediaPlaylist.repeatOn",
+      "value": "दोहराना चालू"
+    },
+    {
+      "key": "mediaPlaylist.repeatOff",
+      "value": "दोहराना बंद"
+    },
+    {
+      "key": "mediaPlaylist.nowPlaying",
+      "value": "{0}/{1} · {2}"
+    },
+    {
+      "key": "mediaPlaylist.nothingPlaying",
+      "value": "कुछ नहीं चल रहा"
+    },
+    {
+      "key": "mediaPlaylist.pressPlay",
+      "value": "प्लेलिस्ट शुरू करने के लिए “चलाएँ” दबाएँ"
+    },
+    {
+      "key": "mediaPlaylist.finished",
+      "value": "प्लेलिस्ट खत्म हो गई"
+    },
+    {
+      "key": "mediaPlaylist.queued",
+      "value": "चलने से पहले डाउनलोड होगी"
+    },
+    {
+      "key": "mediaPlaylist.unavailable",
+      "value": "अब शेयर नहीं है"
+    }
+  ]
+}

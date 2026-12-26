@@ -1,0 +1,362 @@
+{
+  "code": "zh-Hans",
+  "nativeName": "简体中文",
+  "entries": [
+    {
+      "key": "settings.media.title",
+      "value": "媒体播放器"
+    },
+    {
+      "key": "settings.media.description",
+      "value": "此电脑上的媒体播放器如何解码视频。这些是针对本机的设置，不属于任何世界。"
+    },
+    {
+      "key": "settings.media.decode",
+      "value": "解码偏好"
+    },
+    {
+      "key": "settings.media.decode.tooltip",
+      "value": "媒体播放器可使用的解码方式。下次打开媒体源时生效。"
+    },
+    {
+      "key": "settings.media.decode.hardwareFallback",
+      "value": "硬件，失败时回退到软件"
+    },
+    {
+      "key": "settings.media.decode.hardwareOnly",
+      "value": "仅硬件"
+    },
+    {
+      "key": "settings.media.decode.softwareOnly",
+      "value": "仅软件"
+    },
+    {
+      "key": "settings.media.maxActive",
+      "value": "同时播放的媒体播放器数"
+    },
+    {
+      "key": "settings.media.maxActive.tooltip",
+      "value": "最多可同时播放多少台媒体播放器。距离最远的播放器会停止，等你回到附近时再重新开始。设为 0 则取消限制，但在头显上会耗费带宽和帧率。"
+    },
+    {
+      "key": "settings.media.bufferDepth",
+      "value": "默认缓冲深度（毫秒）"
+    },
+    {
+      "key": "settings.media.bufferDepth.tooltip",
+      "value": "开始播放前预先缓冲多少媒体内容，以应对不稳定的网络连接。适用于所有你未在媒体播放器面板中单独调整过的媒体播放器。0 表示“自动”，会根据连接情况自行计算，几乎适合所有人。调高后播放更稳定，但启动更慢。"
+    },
+    {
+      "key": "settings.media.captions",
+      "value": "默认开启字幕"
+    },
+    {
+      "key": "settings.media.captions.tooltip",
+      "value": "对于你未单独设置过的媒体播放器，是否显示字幕。任何一台播放器都可以在媒体播放器面板中单独开关，而不会改变此设置。"
+    },
+    {
+      "key": "settings.media.captionTextOpacity",
+      "value": "默认字幕文字不透明度"
+    },
+    {
+      "key": "settings.media.captionBackgroundOpacity",
+      "value": "默认字幕背景不透明度"
+    },
+    {
+      "key": "settings.media.engine.title",
+      "value": "引擎"
+    },
+    {
+      "key": "settings.media.engine.available",
+      "value": "{0} • {1} 条硬件视频路径，{2} 条软件路径"
+    },
+    {
+      "key": "settings.media.engine.unavailable",
+      "value": "该引擎在此平台上不可用。"
+    },
+    {
+      "key": "mediaClip.defaultName",
+      "value": "视频片段"
+    },
+    {
+      "key": "mediaClip.defaultAudioName",
+      "value": "音频片段"
+    },
+    {
+      "key": "mediaClip.panel.play",
+      "value": "播放"
+    },
+    {
+      "key": "mediaClip.panel.pause",
+      "value": "暂停"
+    },
+    {
+      "key": "mediaClip.panel.restart",
+      "value": "重新开始"
+    },
+    {
+      "key": "mediaClip.panel.remove",
+      "value": "移除"
+    },
+    {
+      "key": "mediaClip.panel.hide",
+      "value": "隐藏"
+    },
+    {
+      "key": "mediaClip.panel.confirmRemove",
+      "value": "确认？"
+    },
+    {
+      "key": "mediaClip.status.receiving",
+      "value": "正在接收 {0}%"
+    },
+    {
+      "key": "mediaClip.status.preparing",
+      "value": "正在准备"
+    },
+    {
+      "key": "mediaClip.status.waiting",
+      "value": "正在等待分享者"
+    },
+    {
+      "key": "mediaClip.status.failed",
+      "value": "无法接收此片段"
+    },
+    {
+      "key": "mediaClip.status.sharedBy",
+      "value": "由 {0} 共享"
+    },
+    {
+      "key": "mediaClip.popup.title",
+      "value": "片段未共享"
+    },
+    {
+      "key": "mediaClip.popup.accept",
+      "value": "确定"
+    },
+    {
+      "key": "mediaClip.popup.locked",
+      "value": "管理员已在此实例中锁定媒体播放器。"
+    },
+    {
+      "key": "mediaClip.popup.unsupportedPlatform",
+      "value": "此平台无法共享视频和音频片段。"
+    },
+    {
+      "key": "mediaClip.popup.limit",
+      "value": "你最多可同时共享 {0} 个片段。请先移除一个再共享新的。"
+    },
+    {
+      "key": "mediaClip.popup.readFailed",
+      "value": "无法读取 {0}：{1}"
+    },
+    {
+      "key": "mediaClip.popup.tooLarge",
+      "value": "{0} 的大小为 {1}。片段最大为 {2}。"
+    },
+    {
+      "key": "mediaClip.popup.notVideo",
+      "value": "{0} 不是媒体播放器可以打开的视频或音频文件。"
+    },
+    {
+      "key": "mediaClip.panel.show",
+      "value": "显示"
+    },
+    {
+      "key": "mediaClip.panel.save",
+      "value": "保存"
+    },
+    {
+      "key": "mediaClip.panel.saving",
+      "value": "正在保存"
+    },
+    {
+      "key": "mediaClip.panel.saved",
+      "value": "已保存"
+    },
+    {
+      "key": "mediaClip.panel.saveFailed",
+      "value": "保存失败"
+    },
+    {
+      "key": "mediaClip.panel.removeForMe",
+      "value": "仅为我移除"
+    },
+    {
+      "key": "mediaClip.panel.sharedByYou",
+      "value": "由你共享"
+    },
+    {
+      "key": "mediaClip.panel.unknownSharer",
+      "value": "某位玩家"
+    },
+    {
+      "key": "mediaClip.panel.details",
+      "value": "{0} · {1}"
+    },
+    {
+      "key": "mediaClip.status.hidden",
+      "value": "已对你隐藏"
+    },
+    {
+      "key": "mediaClip.status.locked",
+      "value": "视频和音频片段已被管理员锁定"
+    },
+    {
+      "key": "mediaClip.popup.clipsLocked",
+      "value": "管理员已在此实例中关闭视频和音频片段共享。"
+    },
+    {
+      "key": "settings.media.clips.title",
+      "value": "共享的视频和音频片段"
+    },
+    {
+      "key": "settings.media.clips.description",
+      "value": "玩家粘贴或拖放到世界中的视频和音频文件。"
+    },
+    {
+      "key": "settings.media.clips.accept",
+      "value": "接收共享片段"
+    },
+    {
+      "key": "settings.media.clips.accept.tooltip",
+      "value": "下载并播放其他玩家共享的视频和音频片段。关闭后会忽略新片段，已有的片段仍会保留。"
+    },
+    {
+      "key": "mediaClip.panel.keptBy",
+      "value": "{1} 离开后由 {0} 保留"
+    },
+    {
+      "key": "mediaClip.panel.keptByYou",
+      "value": "{0} 已离开，现在由你保留"
+    },
+    {
+      "key": "mediaClip.panel.adoptFailed",
+      "value": "无法接管此内容（{0}），新加入的玩家将看不到它"
+    },
+    {
+      "key": "mediaClip.panel.adoptFailed.missingFile",
+      "value": "文件已不在此处"
+    },
+    {
+      "key": "settings.media.clips.persistence",
+      "value": "媒体保留"
+    },
+    {
+      "key": "settings.media.clips.persistence.tooltip",
+      "value": "离开时，将你共享的图片以及视频或音频片段留在原处。其他玩家会接管这些内容，直到所有人都离开。关闭后，它们会随你一起消失。"
+    },
+    {
+      "key": "settings.media.clips.volume",
+      "value": "共享片段音量"
+    },
+    {
+      "key": "settings.media.clips.volume.tooltip",
+      "value": "每个共享片段的初始音量。片段下方的音量滑块只会改变你自己听到的音量。"
+    },
+    {
+      "key": "mediaPlayer.web.unsupportedTransport",
+      "value": "网页播放器无法播放此类流（RTSP、RIST、SRT 等）。请使用 http(s) 视频、HLS 播放列表或 WHEP 流，或在桌面应用中观看。"
+    },
+    {
+      "key": "mediaPlayer.web.localFile",
+      "value": "网页播放器无法通过地址打开此电脑上的文件。"
+    },
+    {
+      "key": "mediaPlayer.web.localAddress",
+      "value": "此视频位于本地网络地址，网页播放器不会打开此类地址。"
+    },
+    {
+      "key": "mediaPlayer.web.cors",
+      "value": "托管此视频的服务器不允许在网页播放器中显示它（未发送 CORS 标头）。需要由托管方允许跨源请求，或者你可以在桌面应用中观看。"
+    },
+    {
+      "key": "mediaPlayer.web.network",
+      "value": "无法加载视频。请检查地址和网络连接。"
+    },
+    {
+      "key": "mediaPlayer.web.format",
+      "value": "此浏览器无法播放这种视频格式。"
+    },
+    {
+      "key": "mediaPlayer.web.decode",
+      "value": "此浏览器无法解码该视频。"
+    },
+    {
+      "key": "mediaPlayer.web.hls",
+      "value": "此浏览器无法播放 HLS 流。"
+    },
+    {
+      "key": "mediaPlaylist.owned",
+      "value": "{0} 的播放列表"
+    },
+    {
+      "key": "mediaPlaylist.count",
+      "value": "{0}/{1} 个片段"
+    },
+    {
+      "key": "mediaPlaylist.countOne",
+      "value": "1 个片段"
+    },
+    {
+      "key": "mediaPlaylist.insert",
+      "value": "插入"
+    },
+    {
+      "key": "mediaPlaylist.insertRelease",
+      "value": "松开以添加"
+    },
+    {
+      "key": "mediaPlaylist.insertHint",
+      "value": "将共享的视频或音频片段拖到此按钮上"
+    },
+    {
+      "key": "mediaPlaylist.insertReleaseHint",
+      "value": "将添加到播放列表末尾"
+    },
+    {
+      "key": "mediaPlaylist.insertHelp",
+      "value": "拿起共享的视频或音频片段，在此按钮上方松开。"
+    },
+    {
+      "key": "mediaPlaylist.full",
+      "value": "此播放列表已满（{0} 个片段）。"
+    },
+    {
+      "key": "mediaPlaylist.empty",
+      "value": "播放列表为空。将视频或音频片段拖放到“插入”上即可添加。"
+    },
+    {
+      "key": "mediaPlaylist.repeatOn",
+      "value": "循环播放：开"
+    },
+    {
+      "key": "mediaPlaylist.repeatOff",
+      "value": "循环播放：关"
+    },
+    {
+      "key": "mediaPlaylist.nowPlaying",
+      "value": "{0}/{1} · {2}"
+    },
+    {
+      "key": "mediaPlaylist.nothingPlaying",
+      "value": "当前没有播放内容"
+    },
+    {
+      "key": "mediaPlaylist.pressPlay",
+      "value": "按下播放以开始播放列表"
+    },
+    {
+      "key": "mediaPlaylist.finished",
+      "value": "已到播放列表末尾"
+    },
+    {
+      "key": "mediaPlaylist.queued",
+      "value": "播放前会先下载"
+    },
+    {
+      "key": "mediaPlaylist.unavailable",
+      "value": "已不再共享"
+    }
+  ]
+}

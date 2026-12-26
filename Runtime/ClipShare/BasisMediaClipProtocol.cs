@@ -21,6 +21,7 @@ public enum BasisMediaClipContainer : byte
     Aac = 10,
     Ogg = 11,
     Aiff = 12,
+    Avi = 13,
 }
 
 public struct BasisMediaClipOffer
@@ -121,6 +122,9 @@ public static partial class BasisMediaClipProtocol
             case ".mkv":
                 container = BasisMediaClipContainer.Mkv;
                 return true;
+            case ".avi":
+                container = BasisMediaClipContainer.Avi;
+                return true;
             case ".mp3":
                 container = BasisMediaClipContainer.Mp3;
                 return true;
@@ -170,6 +174,7 @@ public static partial class BasisMediaClipProtocol
             case BasisMediaClipContainer.Aac: return ".aac";
             case BasisMediaClipContainer.Ogg: return ".ogg";
             case BasisMediaClipContainer.Aiff: return ".aiff";
+            case BasisMediaClipContainer.Avi: return ".avi";
         }
         return null;
     }
@@ -191,6 +196,8 @@ public static partial class BasisMediaClipProtocol
                 return head.Length >= 4 && IsAscii(head.Slice(0, 4), "OggS");
             case BasisMediaClipContainer.Aiff:
                 return head.Length >= 12 && IsAscii(head.Slice(0, 4), "FORM") && (IsAscii(head.Slice(8, 4), "AIFF") || IsAscii(head.Slice(8, 4), "AIFC"));
+            case BasisMediaClipContainer.Avi:
+                return head.Length >= 12 && IsAscii(head.Slice(0, 4), "RIFF") && IsAscii(head.Slice(8, 4), "AVI ");
             case BasisMediaClipContainer.Mp4:
             case BasisMediaClipContainer.Mov:
             case BasisMediaClipContainer.M4a:

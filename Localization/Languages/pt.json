@@ -1,0 +1,362 @@
+{
+  "code": "pt",
+  "nativeName": "Português",
+  "entries": [
+    {
+      "key": "settings.media.title",
+      "value": "Leitor multimédia"
+    },
+    {
+      "key": "settings.media.description",
+      "value": "Como os leitores multimédia deste computador decodificam vídeo. São configurações por computador; não fazem parte de nenhum mundo."
+    },
+    {
+      "key": "settings.media.decode",
+      "value": "Preferência de decodificação"
+    },
+    {
+      "key": "settings.media.decode.tooltip",
+      "value": "Qual via de decodificação um leitor multimédia pode usar. Entra em vigor na próxima vez que uma fonte for aberta."
+    },
+    {
+      "key": "settings.media.decode.hardwareFallback",
+      "value": "Hardware, recorrendo ao software"
+    },
+    {
+      "key": "settings.media.decode.hardwareOnly",
+      "value": "Somente hardware"
+    },
+    {
+      "key": "settings.media.decode.softwareOnly",
+      "value": "Somente software"
+    },
+    {
+      "key": "settings.media.maxActive",
+      "value": "Leitores multimédia simultâneos"
+    },
+    {
+      "key": "settings.media.maxActive.tooltip",
+      "value": "Quantos leitores multimédia podem reproduzir ao mesmo tempo. Os mais distantes param e recomeçam quando você volta até eles. 0 remove o limite, o que em um headset vai custar largura de banda e taxa de quadros."
+    },
+    {
+      "key": "settings.media.bufferDepth",
+      "value": "Profundidade padrão do buffer (ms)"
+    },
+    {
+      "key": "settings.media.bufferDepth.tooltip",
+      "value": "Quanto conteúdo é retido antes de reproduzir, para aguentar uma conexão instável. Aplica-se a todos os leitores multimédia que você não ajustou individualmente no painel Leitores multimédia. 0 é Auto, que calcula isso a partir da conexão e é a escolha certa para quase todo mundo. Aumentar deixa a reprodução mais estável e mais lenta para começar."
+    },
+    {
+      "key": "settings.media.captions",
+      "value": "Legendas ativadas por padrão"
+    },
+    {
+      "key": "settings.media.captions.tooltip",
+      "value": "Se as legendas são exibidas em um leitor multimédia para o qual você não decidiu individualmente. Qualquer leitor pode ser ligado ou desligado no painel Leitores multimédia sem alterar isto."
+    },
+    {
+      "key": "settings.media.captionTextOpacity",
+      "value": "Opacidade padrão do texto das legendas"
+    },
+    {
+      "key": "settings.media.captionBackgroundOpacity",
+      "value": "Opacidade padrão do fundo das legendas"
+    },
+    {
+      "key": "settings.media.engine.title",
+      "value": "Motor"
+    },
+    {
+      "key": "settings.media.engine.available",
+      "value": "{0} • {1} vias de vídeo por hardware, {2} por software"
+    },
+    {
+      "key": "settings.media.engine.unavailable",
+      "value": "Motor indisponível nesta plataforma."
+    },
+    {
+      "key": "mediaClip.defaultName",
+      "value": "Clipe de vídeo"
+    },
+    {
+      "key": "mediaClip.defaultAudioName",
+      "value": "Clipe de áudio"
+    },
+    {
+      "key": "mediaClip.panel.play",
+      "value": "Reproduzir"
+    },
+    {
+      "key": "mediaClip.panel.pause",
+      "value": "Pausar"
+    },
+    {
+      "key": "mediaClip.panel.restart",
+      "value": "Reiniciar"
+    },
+    {
+      "key": "mediaClip.panel.remove",
+      "value": "Remover"
+    },
+    {
+      "key": "mediaClip.panel.hide",
+      "value": "Ocultar"
+    },
+    {
+      "key": "mediaClip.panel.confirmRemove",
+      "value": "Confirmar?"
+    },
+    {
+      "key": "mediaClip.status.receiving",
+      "value": "Recebendo: {0}%"
+    },
+    {
+      "key": "mediaClip.status.preparing",
+      "value": "Preparando"
+    },
+    {
+      "key": "mediaClip.status.waiting",
+      "value": "Aguardando quem compartilhou"
+    },
+    {
+      "key": "mediaClip.status.failed",
+      "value": "Não foi possível receber este clipe"
+    },
+    {
+      "key": "mediaClip.status.sharedBy",
+      "value": "Compartilhado por {0}"
+    },
+    {
+      "key": "mediaClip.popup.title",
+      "value": "Clipe não compartilhado"
+    },
+    {
+      "key": "mediaClip.popup.accept",
+      "value": "OK"
+    },
+    {
+      "key": "mediaClip.popup.locked",
+      "value": "Os leitores multimédia foram bloqueados por um administrador nesta instância."
+    },
+    {
+      "key": "mediaClip.popup.unsupportedPlatform",
+      "value": "Não é possível compartilhar clipes de vídeo e áudio nesta plataforma."
+    },
+    {
+      "key": "mediaClip.popup.limit",
+      "value": "Você pode compartilhar até {0} clipes ao mesmo tempo. Remova um para compartilhar outro."
+    },
+    {
+      "key": "mediaClip.popup.readFailed",
+      "value": "Não foi possível ler {0}: {1}"
+    },
+    {
+      "key": "mediaClip.popup.tooLarge",
+      "value": "{0} tem {1}. Os clipes podem ter até {2}."
+    },
+    {
+      "key": "mediaClip.popup.notVideo",
+      "value": "{0} não é um arquivo de vídeo ou áudio que o leitor multimédia consiga abrir."
+    },
+    {
+      "key": "mediaClip.panel.show",
+      "value": "Mostrar"
+    },
+    {
+      "key": "mediaClip.panel.save",
+      "value": "Salvar"
+    },
+    {
+      "key": "mediaClip.panel.saving",
+      "value": "Salvando"
+    },
+    {
+      "key": "mediaClip.panel.saved",
+      "value": "Salvo"
+    },
+    {
+      "key": "mediaClip.panel.saveFailed",
+      "value": "Falha ao salvar"
+    },
+    {
+      "key": "mediaClip.panel.removeForMe",
+      "value": "Remover para mim"
+    },
+    {
+      "key": "mediaClip.panel.sharedByYou",
+      "value": "Compartilhado por você"
+    },
+    {
+      "key": "mediaClip.panel.unknownSharer",
+      "value": "alguém"
+    },
+    {
+      "key": "mediaClip.panel.details",
+      "value": "{0} · {1}"
+    },
+    {
+      "key": "mediaClip.status.hidden",
+      "value": "Oculto para você"
+    },
+    {
+      "key": "mediaClip.status.locked",
+      "value": "Os clipes de vídeo e áudio foram bloqueados por um administrador"
+    },
+    {
+      "key": "mediaClip.popup.clipsLocked",
+      "value": "Um administrador desativou o compartilhamento de clipes de vídeo e áudio nesta instância."
+    },
+    {
+      "key": "settings.media.clips.title",
+      "value": "Clipes de vídeo e áudio compartilhados"
+    },
+    {
+      "key": "settings.media.clips.description",
+      "value": "Arquivos de vídeo e áudio que os jogadores colam ou soltam no mundo."
+    },
+    {
+      "key": "settings.media.clips.accept",
+      "value": "Receber clipes compartilhados"
+    },
+    {
+      "key": "settings.media.clips.accept.tooltip",
+      "value": "Baixa e reproduz os clipes de vídeo e áudio que outros jogadores compartilham. Quando desativado, clipes novos são ignorados e os que já estão aqui permanecem."
+    },
+    {
+      "key": "mediaClip.panel.keptBy",
+      "value": "Aos cuidados de {0} desde que {1} saiu"
+    },
+    {
+      "key": "mediaClip.panel.keptByYou",
+      "value": "Agora está aos seus cuidados, porque {0} saiu"
+    },
+    {
+      "key": "mediaClip.panel.adoptFailed",
+      "value": "Não foi possível assumir isto ({0}), então quem chegar agora não vai receber"
+    },
+    {
+      "key": "mediaClip.panel.adoptFailed.missingFile",
+      "value": "o arquivo não está mais aqui"
+    },
+    {
+      "key": "settings.media.clips.persistence",
+      "value": "Persistência de mídia"
+    },
+    {
+      "key": "settings.media.clips.persistence.tooltip",
+      "value": "Deixa as imagens e os clipes de vídeo ou áudio que você compartilhou no lugar quando você sair. Outro jogador assume esses itens, e eles ficam até todos saírem. Quando desativado, eles saem com você."
+    },
+    {
+      "key": "settings.media.clips.volume",
+      "value": "Volume dos clipes compartilhados"
+    },
+    {
+      "key": "settings.media.clips.volume.tooltip",
+      "value": "Volume inicial de cada clipe compartilhado. O controle de volume abaixo de um clipe altera esse clipe só para você."
+    },
+    {
+      "key": "mediaPlayer.web.unsupportedTransport",
+      "value": "Este tipo de transmissão (RTSP, RIST, SRT e similares) não pode ser reproduzido na versão web. Use um vídeo http(s), uma playlist HLS ou uma transmissão WHEP, ou assista no aplicativo para desktop."
+    },
+    {
+      "key": "mediaPlayer.web.localFile",
+      "value": "Arquivos deste computador não podem ser abertos pelo endereço na versão web."
+    },
+    {
+      "key": "mediaPlayer.web.localAddress",
+      "value": "Este vídeo está em um endereço de rede local, e a versão web não abre esses endereços."
+    },
+    {
+      "key": "mediaPlayer.web.cors",
+      "value": "O servidor que hospeda este vídeo não permite que ele seja exibido na versão web (não envia cabeçalhos CORS). O servidor precisa permitir requisições de origem cruzada, ou você pode assistir no aplicativo para desktop."
+    },
+    {
+      "key": "mediaPlayer.web.network",
+      "value": "Não foi possível carregar o vídeo. Verifique o endereço e sua conexão."
+    },
+    {
+      "key": "mediaPlayer.web.format",
+      "value": "Este navegador não consegue reproduzir este formato de vídeo."
+    },
+    {
+      "key": "mediaPlayer.web.decode",
+      "value": "Este navegador não conseguiu decodificar o vídeo."
+    },
+    {
+      "key": "mediaPlayer.web.hls",
+      "value": "Este navegador não consegue reproduzir transmissões HLS."
+    },
+    {
+      "key": "mediaPlaylist.owned",
+      "value": "Playlist de {0}"
+    },
+    {
+      "key": "mediaPlaylist.count",
+      "value": "{0} de {1} clipes"
+    },
+    {
+      "key": "mediaPlaylist.countOne",
+      "value": "1 clipe"
+    },
+    {
+      "key": "mediaPlaylist.insert",
+      "value": "Inserir"
+    },
+    {
+      "key": "mediaPlaylist.insertRelease",
+      "value": "Solte para adicionar"
+    },
+    {
+      "key": "mediaPlaylist.insertHint",
+      "value": "Arraste um clipe de vídeo ou áudio compartilhado até este botão"
+    },
+    {
+      "key": "mediaPlaylist.insertReleaseHint",
+      "value": "Ele vai para o final da playlist"
+    },
+    {
+      "key": "mediaPlaylist.insertHelp",
+      "value": "Pegue um clipe de vídeo ou áudio compartilhado e solte-o sobre este botão."
+    },
+    {
+      "key": "mediaPlaylist.full",
+      "value": "Esta playlist está cheia ({0} clipes)."
+    },
+    {
+      "key": "mediaPlaylist.empty",
+      "value": "A playlist está vazia. Solte um clipe de vídeo ou áudio em Inserir para adicioná-lo."
+    },
+    {
+      "key": "mediaPlaylist.repeatOn",
+      "value": "Repetição ativada"
+    },
+    {
+      "key": "mediaPlaylist.repeatOff",
+      "value": "Repetição desativada"
+    },
+    {
+      "key": "mediaPlaylist.nowPlaying",
+      "value": "{0}/{1} · {2}"
+    },
+    {
+      "key": "mediaPlaylist.nothingPlaying",
+      "value": "Nada em reprodução"
+    },
+    {
+      "key": "mediaPlaylist.pressPlay",
+      "value": "Pressione reproduzir para iniciar a playlist"
+    },
+    {
+      "key": "mediaPlaylist.finished",
+      "value": "A playlist chegou ao fim"
+    },
+    {
+      "key": "mediaPlaylist.queued",
+      "value": "Será baixado antes de tocar"
+    },
+    {
+      "key": "mediaPlaylist.unavailable",
+      "value": "Não está mais compartilhado"
+    }
+  ]
+}

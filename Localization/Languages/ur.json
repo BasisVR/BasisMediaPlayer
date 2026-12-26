@@ -1,0 +1,362 @@
+{
+  "code": "ur",
+  "nativeName": "اردو",
+  "entries": [
+    {
+      "key": "settings.media.title",
+      "value": "میڈیا پلیئر"
+    },
+    {
+      "key": "settings.media.description",
+      "value": "اس مشین پر میڈیا پلیئرز ویڈیو کو کیسے ڈی کوڈ کرتے ہیں۔ یہ فی مشین ترتیبات ہیں؛ یہ کسی دنیا کا حصہ نہیں ہیں۔"
+    },
+    {
+      "key": "settings.media.decode",
+      "value": "ڈی کوڈ ترجیح"
+    },
+    {
+      "key": "settings.media.decode.tooltip",
+      "value": "میڈیا پلیئر ڈی کوڈ کا کون سا راستہ اختیار کر سکتا ہے۔ اگلی بار کوئی سورس کھلنے پر نافذ ہوتا ہے۔"
+    },
+    {
+      "key": "settings.media.decode.hardwareFallback",
+      "value": "ہارڈویئر، ورنہ سافٹ ویئر"
+    },
+    {
+      "key": "settings.media.decode.hardwareOnly",
+      "value": "صرف ہارڈویئر"
+    },
+    {
+      "key": "settings.media.decode.softwareOnly",
+      "value": "صرف سافٹ ویئر"
+    },
+    {
+      "key": "settings.media.maxActive",
+      "value": "ایک وقت میں میڈیا پلیئرز"
+    },
+    {
+      "key": "settings.media.maxActive.tooltip",
+      "value": "ایک وقت میں کتنے میڈیا پلیئرز چل سکتے ہیں۔ سب سے دور والے رک جاتے ہیں اور جب آپ ان کے پاس واپس جاتے ہیں تو دوبارہ شروع ہو جاتے ہیں۔ 0 حد ختم کر دیتا ہے، جس کی قیمت ہیڈسیٹ پر آپ کو بینڈوڈتھ اور فریم ریٹ کی صورت میں چکانی پڑے گی۔"
+    },
+    {
+      "key": "settings.media.bufferDepth",
+      "value": "ڈیفالٹ بفر کی گہرائی (ms)"
+    },
+    {
+      "key": "settings.media.bufferDepth.tooltip",
+      "value": "چلانے سے پہلے کتنا میڈیا روک کر رکھا جاتا ہے، تاکہ کمزور کنکشن کا سامنا کیا جا سکے۔ یہ ہر اس میڈیا پلیئر پر لاگو ہوتا ہے جسے آپ نے میڈیا پلیئرز پینل سے الگ سے ٹیون نہیں کیا۔ 0 کا مطلب خودکار ہے، جو کنکشن سے خود حساب لگاتا ہے اور تقریباً سب کے لیے درست انتخاب ہے۔ اسے بڑھانے سے پلے بیک زیادہ مستحکم ہوتا ہے لیکن شروع ہونے میں دیر لگتی ہے۔"
+    },
+    {
+      "key": "settings.media.captions",
+      "value": "کیپشنز بطور ڈیفالٹ آن"
+    },
+    {
+      "key": "settings.media.captions.tooltip",
+      "value": "کیا کیپشنز اس میڈیا پلیئر پر دکھائے جائیں جس کے لیے آپ نے الگ سے فیصلہ نہیں کیا۔ کسی بھی ایک پلیئر کو اسے بدلے بغیر میڈیا پلیئرز پینل سے آن یا آف کیا جا سکتا ہے۔"
+    },
+    {
+      "key": "settings.media.captionTextOpacity",
+      "value": "کیپشن ٹیکسٹ کی ڈیفالٹ دھندلاہٹ"
+    },
+    {
+      "key": "settings.media.captionBackgroundOpacity",
+      "value": "کیپشن کے پس منظر کی ڈیفالٹ دھندلاہٹ"
+    },
+    {
+      "key": "settings.media.engine.title",
+      "value": "انجن"
+    },
+    {
+      "key": "settings.media.engine.available",
+      "value": "{0} • {1} ہارڈویئر ویڈیو راستے، {2} سافٹ ویئر"
+    },
+    {
+      "key": "settings.media.engine.unavailable",
+      "value": "اس پلیٹ فارم پر انجن دستیاب نہیں۔"
+    },
+    {
+      "key": "mediaClip.defaultName",
+      "value": "ویڈیو کلپ"
+    },
+    {
+      "key": "mediaClip.defaultAudioName",
+      "value": "آڈیو کلپ"
+    },
+    {
+      "key": "mediaClip.panel.play",
+      "value": "چلائیں"
+    },
+    {
+      "key": "mediaClip.panel.pause",
+      "value": "روکیں"
+    },
+    {
+      "key": "mediaClip.panel.restart",
+      "value": "دوبارہ شروع کریں"
+    },
+    {
+      "key": "mediaClip.panel.remove",
+      "value": "ہٹائیں"
+    },
+    {
+      "key": "mediaClip.panel.hide",
+      "value": "چھپائیں"
+    },
+    {
+      "key": "mediaClip.panel.confirmRemove",
+      "value": "تصدیق کریں؟"
+    },
+    {
+      "key": "mediaClip.status.receiving",
+      "value": "موصول ہو رہا ہے {0}%"
+    },
+    {
+      "key": "mediaClip.status.preparing",
+      "value": "تیاری ہو رہی ہے"
+    },
+    {
+      "key": "mediaClip.status.waiting",
+      "value": "شیئر کرنے والے کا انتظار ہے"
+    },
+    {
+      "key": "mediaClip.status.failed",
+      "value": "یہ کلپ موصول نہیں ہو سکا"
+    },
+    {
+      "key": "mediaClip.status.sharedBy",
+      "value": "{0} کی جانب سے شیئر کیا گیا"
+    },
+    {
+      "key": "mediaClip.popup.title",
+      "value": "کلپ شیئر نہیں ہوا"
+    },
+    {
+      "key": "mediaClip.popup.accept",
+      "value": "ٹھیک ہے"
+    },
+    {
+      "key": "mediaClip.popup.locked",
+      "value": "اس انسٹنس میں میڈیا پلیئرز ایک ایڈمن نے لاک کر دیے ہیں۔"
+    },
+    {
+      "key": "mediaClip.popup.unsupportedPlatform",
+      "value": "اس پلیٹ فارم سے ویڈیو اور آڈیو کلپس شیئر نہیں کیے جا سکتے۔"
+    },
+    {
+      "key": "mediaClip.popup.limit",
+      "value": "آپ ایک وقت میں زیادہ سے زیادہ {0} کلپس شیئر کر سکتے ہیں۔ نیا کلپ شیئر کرنے کے لیے کوئی ایک ہٹائیں۔"
+    },
+    {
+      "key": "mediaClip.popup.readFailed",
+      "value": "{0} کو پڑھا نہیں جا سکا: {1}"
+    },
+    {
+      "key": "mediaClip.popup.tooLarge",
+      "value": "{0} کا سائز {1} ہے۔ کلپ زیادہ سے زیادہ {2} کا ہو سکتا ہے۔"
+    },
+    {
+      "key": "mediaClip.popup.notVideo",
+      "value": "{0} ایسی ویڈیو یا آڈیو فائل نہیں ہے جسے میڈیا پلیئر کھول سکے۔"
+    },
+    {
+      "key": "mediaClip.panel.show",
+      "value": "دکھائیں"
+    },
+    {
+      "key": "mediaClip.panel.save",
+      "value": "محفوظ کریں"
+    },
+    {
+      "key": "mediaClip.panel.saving",
+      "value": "محفوظ ہو رہا ہے"
+    },
+    {
+      "key": "mediaClip.panel.saved",
+      "value": "محفوظ ہو گیا"
+    },
+    {
+      "key": "mediaClip.panel.saveFailed",
+      "value": "محفوظ نہیں ہو سکا"
+    },
+    {
+      "key": "mediaClip.panel.removeForMe",
+      "value": "میرے لیے ہٹائیں"
+    },
+    {
+      "key": "mediaClip.panel.sharedByYou",
+      "value": "آپ کی جانب سے شیئر کیا گیا"
+    },
+    {
+      "key": "mediaClip.panel.unknownSharer",
+      "value": "کوئی"
+    },
+    {
+      "key": "mediaClip.panel.details",
+      "value": "{0} · {1}"
+    },
+    {
+      "key": "mediaClip.status.hidden",
+      "value": "آپ کے لیے چھپا ہوا"
+    },
+    {
+      "key": "mediaClip.status.locked",
+      "value": "ویڈیو اور آڈیو کلپس ایک ایڈمن نے لاک کر دیے ہیں"
+    },
+    {
+      "key": "mediaClip.popup.clipsLocked",
+      "value": "ایک ایڈمن نے اس انسٹنس میں ویڈیو اور آڈیو کلپس شیئر کرنا بند کر دیا ہے۔"
+    },
+    {
+      "key": "settings.media.clips.title",
+      "value": "شیئر کیے گئے ویڈیو اور آڈیو کلپس"
+    },
+    {
+      "key": "settings.media.clips.description",
+      "value": "وہ ویڈیو اور آڈیو فائلیں جنہیں کھلاڑی دنیا میں پیسٹ یا ڈراپ کرتے ہیں۔"
+    },
+    {
+      "key": "settings.media.clips.accept",
+      "value": "شیئر کیے گئے کلپس وصول کریں"
+    },
+    {
+      "key": "settings.media.clips.accept.tooltip",
+      "value": "دوسرے کھلاڑیوں کے شیئر کیے گئے ویڈیو اور آڈیو کلپس ڈاؤن لوڈ کر کے چلائیں۔ بند ہونے پر نئے کلپس نظر انداز کیے جاتے ہیں اور جو پہلے سے یہاں ہیں وہ برقرار رہتے ہیں۔"
+    },
+    {
+      "key": "mediaClip.panel.keptBy",
+      "value": "{1} کے جانے کے بعد اب {0} کے پاس"
+    },
+    {
+      "key": "mediaClip.panel.keptByYou",
+      "value": "{0} کے جانے کے بعد یہ اب آپ کے پاس ہے"
+    },
+    {
+      "key": "mediaClip.panel.adoptFailed",
+      "value": "اسے آپ کے نام نہیں کیا جا سکا ({0})، اس لیے نئے آنے والوں کو یہ نہیں ملے گا"
+    },
+    {
+      "key": "mediaClip.panel.adoptFailed.missingFile",
+      "value": "فائل اب یہاں نہیں ہے"
+    },
+    {
+      "key": "settings.media.clips.persistence",
+      "value": "میڈیا برقرار رکھیں"
+    },
+    {
+      "key": "settings.media.clips.persistence.tooltip",
+      "value": "آپ کے جانے پر آپ کی شیئر کی گئی تصاویر اور ویڈیو یا آڈیو کلپس یہیں چھوڑ دیں۔ کوئی دوسرا کھلاڑی انہیں سنبھال لیتا ہے اور وہ سب کے جانے تک برقرار رہتے ہیں۔ بند ہونے پر وہ آپ کے ساتھ ہی ہٹ جاتے ہیں۔"
+    },
+    {
+      "key": "settings.media.clips.volume",
+      "value": "شیئر کیے گئے کلپس کا والیوم"
+    },
+    {
+      "key": "settings.media.clips.volume.tooltip",
+      "value": "ہر شیئر کیے گئے کلپ کا ابتدائی والیوم۔ کلپ کے نیچے والا والیوم سلائیڈر اس کلپ کا والیوم صرف آپ کے لیے بدلتا ہے۔"
+    },
+    {
+      "key": "mediaPlayer.web.unsupportedTransport",
+      "value": "اس قسم کی اسٹریم (RTSP، RIST، SRT اور ان جیسی) ویب پلیئر میں نہیں چل سکتی۔ http(s) ویڈیو، HLS پلے لسٹ یا WHEP اسٹریم استعمال کریں، یا ڈیسک ٹاپ ایپ میں دیکھیں۔"
+    },
+    {
+      "key": "mediaPlayer.web.localFile",
+      "value": "اس کمپیوٹر کی فائلیں ویب پلیئر میں پتے کے ذریعے نہیں کھولی جا سکتیں۔"
+    },
+    {
+      "key": "mediaPlayer.web.localAddress",
+      "value": "یہ ویڈیو مقامی نیٹ ورک کے پتے پر ہے، جسے ویب پلیئر نہیں کھولتا۔"
+    },
+    {
+      "key": "mediaPlayer.web.cors",
+      "value": "اس ویڈیو کو ہوسٹ کرنے والا سرور اسے ویب پلیئر میں دکھانے کی اجازت نہیں دیتا (وہ CORS ہیڈرز نہیں بھیجتا)۔ ہوسٹ کو کراس اوریجن درخواستوں کی اجازت دینی ہوگی، یا آپ ڈیسک ٹاپ ایپ میں دیکھ سکتے ہیں۔"
+    },
+    {
+      "key": "mediaPlayer.web.network",
+      "value": "ویڈیو لوڈ نہیں ہو سکی۔ پتہ اور اپنا کنکشن چیک کریں۔"
+    },
+    {
+      "key": "mediaPlayer.web.format",
+      "value": "یہ براؤزر اس ویڈیو فارمیٹ کو نہیں چلا سکتا۔"
+    },
+    {
+      "key": "mediaPlayer.web.decode",
+      "value": "یہ براؤزر ویڈیو کو ڈی کوڈ نہیں کر سکا۔"
+    },
+    {
+      "key": "mediaPlayer.web.hls",
+      "value": "یہ براؤزر HLS اسٹریمز نہیں چلا سکتا۔"
+    },
+    {
+      "key": "mediaPlaylist.owned",
+      "value": "{0} کی پلے لسٹ"
+    },
+    {
+      "key": "mediaPlaylist.count",
+      "value": "{1} میں سے {0} کلپس"
+    },
+    {
+      "key": "mediaPlaylist.countOne",
+      "value": "1 کلپ"
+    },
+    {
+      "key": "mediaPlaylist.insert",
+      "value": "شامل کریں"
+    },
+    {
+      "key": "mediaPlaylist.insertRelease",
+      "value": "شامل کرنے کے لیے چھوڑیں"
+    },
+    {
+      "key": "mediaPlaylist.insertHint",
+      "value": "شیئر کیا گیا ویڈیو یا آڈیو کلپ گھسیٹ کر اس بٹن پر لائیں"
+    },
+    {
+      "key": "mediaPlaylist.insertReleaseHint",
+      "value": "یہ پلے لسٹ کے آخر میں شامل ہوگا"
+    },
+    {
+      "key": "mediaPlaylist.insertHelp",
+      "value": "شیئر کیا گیا ویڈیو یا آڈیو کلپ اٹھائیں اور اسے اس بٹن کے اوپر چھوڑ دیں۔"
+    },
+    {
+      "key": "mediaPlaylist.full",
+      "value": "یہ پلے لسٹ بھر چکی ہے ({0} کلپس)۔"
+    },
+    {
+      "key": "mediaPlaylist.empty",
+      "value": "پلے لسٹ خالی ہے۔ ویڈیو یا آڈیو کلپ شامل کرنے کے لیے اسے «شامل کریں» پر چھوڑیں۔"
+    },
+    {
+      "key": "mediaPlaylist.repeatOn",
+      "value": "دہرانا آن"
+    },
+    {
+      "key": "mediaPlaylist.repeatOff",
+      "value": "دہرانا آف"
+    },
+    {
+      "key": "mediaPlaylist.nowPlaying",
+      "value": "{0}/{1} · {2}"
+    },
+    {
+      "key": "mediaPlaylist.nothingPlaying",
+      "value": "کچھ نہیں چل رہا"
+    },
+    {
+      "key": "mediaPlaylist.pressPlay",
+      "value": "پلے لسٹ شروع کرنے کے لیے «چلائیں» دبائیں"
+    },
+    {
+      "key": "mediaPlaylist.finished",
+      "value": "پلے لسٹ ختم ہو گئی"
+    },
+    {
+      "key": "mediaPlaylist.queued",
+      "value": "چلنے سے پہلے ڈاؤن لوڈ ہوگا"
+    },
+    {
+      "key": "mediaPlaylist.unavailable",
+      "value": "اب شیئر نہیں ہے"
+    }
+  ]
+}

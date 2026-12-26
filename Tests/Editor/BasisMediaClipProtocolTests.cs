@@ -226,6 +226,10 @@ public class BasisMediaClipProtocolTests
         Assert.AreEqual(BasisMediaClipContainer.Mp4, mp4);
         Assert.IsTrue(BasisMediaClipProtocol.TryGetContainer("c.webm", out BasisMediaClipContainer webm));
         Assert.AreEqual(BasisMediaClipContainer.WebM, webm);
+        Assert.IsTrue(BasisMediaClipProtocol.TryGetContainer("e.AVI", out BasisMediaClipContainer avi));
+        Assert.AreEqual(BasisMediaClipContainer.Avi, avi);
+        Assert.IsFalse(BasisMediaClipProtocol.IsAudio(avi));
+        Assert.AreEqual(".avi", BasisMediaClipProtocol.Extension(avi));
         Assert.IsFalse(BasisMediaClipProtocol.TryGetContainer("d.gif", out _));
         Assert.IsFalse(BasisMediaClipProtocol.TryGetContainer("noextension", out _));
 
@@ -286,7 +290,10 @@ public class BasisMediaClipProtocolTests
         Assert.IsTrue(BasisMediaClipProtocol.SignatureMatches(ftyp, BasisMediaClipContainer.M4a));
         Assert.IsFalse(BasisMediaClipProtocol.SignatureMatches(wav, BasisMediaClipContainer.Mp3));
         Assert.IsFalse(BasisMediaClipProtocol.SignatureMatches(ogg, BasisMediaClipContainer.Wav));
-        Assert.IsFalse(BasisMediaClipProtocol.SignatureMatches(new byte[] { (byte)'R', (byte)'I', (byte)'F', (byte)'F', 0, 0, 0, 0, (byte)'A', (byte)'V', (byte)'I', (byte)' ' }, BasisMediaClipContainer.Wav));
+        byte[] riffAvi = { (byte)'R', (byte)'I', (byte)'F', (byte)'F', 0, 0, 0, 0, (byte)'A', (byte)'V', (byte)'I', (byte)' ' };
+        Assert.IsFalse(BasisMediaClipProtocol.SignatureMatches(riffAvi, BasisMediaClipContainer.Wav));
+        Assert.IsTrue(BasisMediaClipProtocol.SignatureMatches(riffAvi, BasisMediaClipContainer.Avi));
+        Assert.IsFalse(BasisMediaClipProtocol.SignatureMatches(wav, BasisMediaClipContainer.Avi));
     }
 
     [Test]

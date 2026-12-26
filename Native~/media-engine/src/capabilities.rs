@@ -290,7 +290,7 @@ pub fn capabilities() -> CapabilitySet {
     }
 
     let containers = [
-        "mp4", "ts", "m2ts", "mkv", "webm", "hls", "wav", "flac", "mp3", "adts", "ogg",
+        "mp4", "ts", "m2ts", "mkv", "webm", "hls", "wav", "flac", "mp3", "adts", "ogg", "avi",
     ]
     .map(String::from)
     .to_vec();
