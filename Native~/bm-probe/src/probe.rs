@@ -50,6 +50,7 @@ pub fn run(
             Some(ContainerKind::Adts) => "adts",
             Some(ContainerKind::Wav) => "wav",
             Some(ContainerKind::Aiff) => "aiff",
+            Some(ContainerKind::Avi) => "avi",
             None => "unknown",
         }
     );

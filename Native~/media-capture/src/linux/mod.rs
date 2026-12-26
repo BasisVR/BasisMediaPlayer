@@ -349,3 +349,66 @@ fn capture_audio(shared: &Arc<Shared>) -> Result<(), CaptureError> {
     }
     Ok(())
 }
+
+pub(crate) fn feed_encoder(
+    config: &crate::CaptureConfig,
+    _source: (u32, u32),
+    out: (u32, u32),
+    bitrate_kbps: u32,
+) -> Result<Box<dyn crate::feed::FrameEncoder>, CaptureError> {
+    let encoder = Encoder::open(
+        config.encoder,
+        out,
+        config.fps,
+        bitrate_kbps,
+        (config.fps * config.keyframe_interval_ms / 1000).max(1),
+    )?;
+    Ok(Box::new(FeedEncoder {
+        encoder,
+        out,
+        nv12: Vec::new(),
+    }))
+}
+
+struct FeedEncoder {
+    encoder: Encoder,
+    out: (u32, u32),
+    nv12: Vec<u8>,
+}
+
+impl crate::feed::FrameEncoder for FeedEncoder {
+    fn name(&self) -> String {
+        self.encoder.name()
+    }
+
+    fn hardware(&self) -> bool {
+        self.encoder.hardware()
+    }
+
+    fn set_bitrate(&mut self, kbps: u32) {
+        self.encoder.set_bitrate(kbps);
+    }
+
+    fn encode(
+        &mut self,
+        frame: &crate::feed::Rgba<'_>,
+        pts_us: i64,
+        key: bool,
+        out: &mut Vec<EncodedVideo>,
+    ) -> Result<bool, CaptureError> {
+        let source = Source {
+            width: frame.width,
+            height: frame.height,
+            stride: frame.width * 4,
+            order: Order::Rgb,
+            data: frame.data,
+        };
+        if !to_nv12(&source, self.out.0, self.out.1, &mut self.nv12) {
+            return Ok(false);
+        }
+        if let Some(packet) = self.encoder.encode(&self.nv12, pts_us, key)? {
+            out.push(packet);
+        }
+        Ok(true)
+    }
+}

@@ -1,0 +1,362 @@
+{
+  "code": "bn",
+  "nativeName": "বাংলা",
+  "entries": [
+    {
+      "key": "settings.media.title",
+      "value": "মিডিয়া প্লেয়ার"
+    },
+    {
+      "key": "settings.media.description",
+      "value": "এই মেশিনের মিডিয়া প্লেয়ারগুলো কীভাবে ভিডিও ডিকোড করে। এই সেটিংস প্রতিটি মেশিনের জন্য আলাদা, কোনো জগতের অংশ নয়।"
+    },
+    {
+      "key": "settings.media.decode",
+      "value": "ডিকোডের পছন্দ"
+    },
+    {
+      "key": "settings.media.decode.tooltip",
+      "value": "মিডিয়া প্লেয়ার কোন পথে ডিকোড করতে পারবে। পরের বার কোনো উৎস খুললে এটি কার্যকর হবে।"
+    },
+    {
+      "key": "settings.media.decode.hardwareFallback",
+      "value": "হার্ডওয়্যার, না হলে সফটওয়্যার"
+    },
+    {
+      "key": "settings.media.decode.hardwareOnly",
+      "value": "শুধু হার্ডওয়্যার"
+    },
+    {
+      "key": "settings.media.decode.softwareOnly",
+      "value": "শুধু সফটওয়্যার"
+    },
+    {
+      "key": "settings.media.maxActive",
+      "value": "একসাথে চলা মিডিয়া প্লেয়ার"
+    },
+    {
+      "key": "settings.media.maxActive.tooltip",
+      "value": "একসাথে কতগুলো মিডিয়া প্লেয়ার চলতে পারবে। সবচেয়ে দূরের প্লেয়ারগুলো থেমে যায় এবং আপনি কাছে ফিরলে আবার চালু হয়। 0 দিলে সীমা উঠে যায়, তবে হেডসেটে এতে ব্যান্ডউইথ ও ফ্রেম রেটের ক্ষতি হবে।"
+    },
+    {
+      "key": "settings.media.bufferDepth",
+      "value": "ডিফল্ট বাফারের পরিমাণ (ms)"
+    },
+    {
+      "key": "settings.media.bufferDepth.tooltip",
+      "value": "অস্থির সংযোগ সামলাতে চালানোর আগে কতটা মিডিয়া জমা রাখা হবে। “মিডিয়া প্লেয়ার” প্যানেল থেকে আলাদাভাবে ঠিক করেননি এমন সব মিডিয়া প্লেয়ারে এটি প্রযোজ্য। 0 মানে অটো, যা সংযোগ দেখে মান ঠিক করে এবং প্রায় সবার জন্য এটিই সঠিক। মান বাড়ালে প্লেব্যাক আরও স্থির হয়, তবে শুরু হতে বেশি সময় লাগে।"
+    },
+    {
+      "key": "settings.media.captions",
+      "value": "ক্যাপশন ডিফল্টভাবে চালু"
+    },
+    {
+      "key": "settings.media.captions.tooltip",
+      "value": "আলাদাভাবে ঠিক করেননি এমন মিডিয়া প্লেয়ারে ক্যাপশন দেখানো হবে কিনা। এটি না বদলেও “মিডিয়া প্লেয়ার” প্যানেল থেকে যেকোনো প্লেয়ারের ক্যাপশন চালু বা বন্ধ করা যায়।"
+    },
+    {
+      "key": "settings.media.captionTextOpacity",
+      "value": "ডিফল্ট ক্যাপশন টেক্সট অস্বচ্ছতা"
+    },
+    {
+      "key": "settings.media.captionBackgroundOpacity",
+      "value": "ডিফল্ট ক্যাপশন ব্যাকগ্রাউন্ড অস্বচ্ছতা"
+    },
+    {
+      "key": "settings.media.engine.title",
+      "value": "ইঞ্জিন"
+    },
+    {
+      "key": "settings.media.engine.available",
+      "value": "{0} • {1}টি হার্ডওয়্যার ভিডিও পথ, {2}টি সফটওয়্যার"
+    },
+    {
+      "key": "settings.media.engine.unavailable",
+      "value": "এই প্ল্যাটফর্মে ইঞ্জিনটি পাওয়া যায় না।"
+    },
+    {
+      "key": "mediaClip.defaultName",
+      "value": "ভিডিও ক্লিপ"
+    },
+    {
+      "key": "mediaClip.defaultAudioName",
+      "value": "অডিও ক্লিপ"
+    },
+    {
+      "key": "mediaClip.panel.play",
+      "value": "চালান"
+    },
+    {
+      "key": "mediaClip.panel.pause",
+      "value": "বিরতি"
+    },
+    {
+      "key": "mediaClip.panel.restart",
+      "value": "আবার শুরু করুন"
+    },
+    {
+      "key": "mediaClip.panel.remove",
+      "value": "সরান"
+    },
+    {
+      "key": "mediaClip.panel.hide",
+      "value": "লুকান"
+    },
+    {
+      "key": "mediaClip.panel.confirmRemove",
+      "value": "নিশ্চিত?"
+    },
+    {
+      "key": "mediaClip.status.receiving",
+      "value": "গ্রহণ করা হচ্ছে {0}%"
+    },
+    {
+      "key": "mediaClip.status.preparing",
+      "value": "প্রস্তুত হচ্ছে"
+    },
+    {
+      "key": "mediaClip.status.waiting",
+      "value": "শেয়ারকারীর জন্য অপেক্ষা করা হচ্ছে"
+    },
+    {
+      "key": "mediaClip.status.failed",
+      "value": "এই ক্লিপটি গ্রহণ করা যায়নি"
+    },
+    {
+      "key": "mediaClip.status.sharedBy",
+      "value": "শেয়ার করেছেন {0}"
+    },
+    {
+      "key": "mediaClip.popup.title",
+      "value": "ক্লিপ শেয়ার করা হয়নি"
+    },
+    {
+      "key": "mediaClip.popup.accept",
+      "value": "ঠিক আছে"
+    },
+    {
+      "key": "mediaClip.popup.locked",
+      "value": "এই ইনস্ট্যান্সে একজন অ্যাডমিন মিডিয়া প্লেয়ার লক করেছেন।"
+    },
+    {
+      "key": "mediaClip.popup.unsupportedPlatform",
+      "value": "এই প্ল্যাটফর্ম থেকে ভিডিও ও অডিও ক্লিপ শেয়ার করা যায় না।"
+    },
+    {
+      "key": "mediaClip.popup.limit",
+      "value": "আপনি একসাথে সর্বোচ্চ {0}টি ক্লিপ শেয়ার করতে পারেন। আরেকটি শেয়ার করতে একটি সরান।"
+    },
+    {
+      "key": "mediaClip.popup.readFailed",
+      "value": "{0} পড়া যায়নি: {1}"
+    },
+    {
+      "key": "mediaClip.popup.tooLarge",
+      "value": "{0}-এর আকার {1}। ক্লিপ সর্বোচ্চ {2} হতে পারে।"
+    },
+    {
+      "key": "mediaClip.popup.notVideo",
+      "value": "{0} এমন কোনো ভিডিও বা অডিও ফাইল নয় যা মিডিয়া প্লেয়ার খুলতে পারে।"
+    },
+    {
+      "key": "mediaClip.panel.show",
+      "value": "দেখান"
+    },
+    {
+      "key": "mediaClip.panel.save",
+      "value": "সংরক্ষণ করুন"
+    },
+    {
+      "key": "mediaClip.panel.saving",
+      "value": "সংরক্ষণ হচ্ছে"
+    },
+    {
+      "key": "mediaClip.panel.saved",
+      "value": "সংরক্ষিত হয়েছে"
+    },
+    {
+      "key": "mediaClip.panel.saveFailed",
+      "value": "সংরক্ষণ ব্যর্থ হয়েছে"
+    },
+    {
+      "key": "mediaClip.panel.removeForMe",
+      "value": "আমার জন্য সরান"
+    },
+    {
+      "key": "mediaClip.panel.sharedByYou",
+      "value": "আপনি শেয়ার করেছেন"
+    },
+    {
+      "key": "mediaClip.panel.unknownSharer",
+      "value": "কেউ একজন"
+    },
+    {
+      "key": "mediaClip.panel.details",
+      "value": "{0} · {1}"
+    },
+    {
+      "key": "mediaClip.status.hidden",
+      "value": "আপনার জন্য লুকানো"
+    },
+    {
+      "key": "mediaClip.status.locked",
+      "value": "একজন অ্যাডমিন ভিডিও ও অডিও ক্লিপ লক করেছেন"
+    },
+    {
+      "key": "mediaClip.popup.clipsLocked",
+      "value": "একজন অ্যাডমিন এই ইনস্ট্যান্সে ভিডিও ও অডিও ক্লিপ শেয়ার করা বন্ধ করেছেন।"
+    },
+    {
+      "key": "settings.media.clips.title",
+      "value": "শেয়ার করা ভিডিও ও অডিও ক্লিপ"
+    },
+    {
+      "key": "settings.media.clips.description",
+      "value": "খেলোয়াড়রা জগতে যেসব ভিডিও ও অডিও ফাইল পেস্ট করেন বা ছাড়েন।"
+    },
+    {
+      "key": "settings.media.clips.accept",
+      "value": "শেয়ার করা ক্লিপ গ্রহণ করুন"
+    },
+    {
+      "key": "settings.media.clips.accept.tooltip",
+      "value": "অন্য খেলোয়াড়দের শেয়ার করা ভিডিও ও অডিও ক্লিপ ডাউনলোড করে চালান। বন্ধ থাকলে নতুন ক্লিপ উপেক্ষা করা হয়, আর আগে থেকে থাকা ক্লিপ থেকে যায়।"
+    },
+    {
+      "key": "mediaClip.panel.keptBy",
+      "value": "{1} চলে যাওয়ার পর {0} এটি রেখেছেন"
+    },
+    {
+      "key": "mediaClip.panel.keptByYou",
+      "value": "{0} চলে যাওয়ায় এটি এখন আপনার কাছে থাকছে"
+    },
+    {
+      "key": "mediaClip.panel.adoptFailed",
+      "value": "এটির দায়িত্ব নেওয়া যায়নি ({0}), তাই নতুন যাঁরা আসবেন তাঁরা এটি পাবেন না"
+    },
+    {
+      "key": "mediaClip.panel.adoptFailed.missingFile",
+      "value": "ফাইলটি আর এখানে নেই"
+    },
+    {
+      "key": "settings.media.clips.persistence",
+      "value": "মিডিয়া রেখে যাওয়া"
+    },
+    {
+      "key": "settings.media.clips.persistence.tooltip",
+      "value": "আপনি চলে গেলেও আপনার শেয়ার করা ছবি এবং ভিডিও বা অডিও ক্লিপ রেখে যান। অন্য একজন খেলোয়াড় সেগুলোর দায়িত্ব নেন এবং সবাই চলে না যাওয়া পর্যন্ত সেগুলো থাকে। বন্ধ থাকলে সেগুলো আপনার সাথেই চলে যায়।"
+    },
+    {
+      "key": "settings.media.clips.volume",
+      "value": "শেয়ার করা ক্লিপের ভলিউম"
+    },
+    {
+      "key": "settings.media.clips.volume.tooltip",
+      "value": "প্রতিটি শেয়ার করা ক্লিপের শুরুর ভলিউম। ক্লিপের নিচের ভলিউম স্লাইডার শুধু আপনার জন্য সেই ক্লিপের ভলিউম বদলায়।"
+    },
+    {
+      "key": "mediaPlayer.web.unsupportedTransport",
+      "value": "এই ধরনের স্ট্রিম (RTSP, RIST, SRT ইত্যাদি) ওয়েব প্লেয়ারে চালানো যায় না। একটি http(s) ভিডিও, HLS প্লেলিস্ট বা WHEP স্ট্রিম ব্যবহার করুন, অথবা ডেস্কটপ অ্যাপে দেখুন।"
+    },
+    {
+      "key": "mediaPlayer.web.localFile",
+      "value": "ওয়েব প্লেয়ারে ঠিকানা দিয়ে এই কম্পিউটারের ফাইল খোলা যায় না।"
+    },
+    {
+      "key": "mediaPlayer.web.localAddress",
+      "value": "এই ভিডিওটি একটি লোকাল নেটওয়ার্ক ঠিকানায় আছে, যা ওয়েব প্লেয়ার খোলে না।"
+    },
+    {
+      "key": "mediaPlayer.web.cors",
+      "value": "এই ভিডিওটি যে সার্ভারে আছে সেটি ওয়েব প্লেয়ারে ভিডিওটি দেখানোর অনুমতি দেয় না (এটি কোনো CORS হেডার পাঠায় না)। হোস্টকে ক্রস-অরিজিন অনুরোধের অনুমতি দিতে হবে, অথবা আপনি ডেস্কটপ অ্যাপে দেখতে পারেন।"
+    },
+    {
+      "key": "mediaPlayer.web.network",
+      "value": "ভিডিওটি লোড করা যায়নি। ঠিকানা ও আপনার সংযোগ যাচাই করুন।"
+    },
+    {
+      "key": "mediaPlayer.web.format",
+      "value": "এই ব্রাউজার এই ভিডিও ফরম্যাট চালাতে পারে না।"
+    },
+    {
+      "key": "mediaPlayer.web.decode",
+      "value": "এই ব্রাউজার ভিডিওটি ডিকোড করতে পারেনি।"
+    },
+    {
+      "key": "mediaPlayer.web.hls",
+      "value": "এই ব্রাউজার HLS স্ট্রিম চালাতে পারে না।"
+    },
+    {
+      "key": "mediaPlaylist.owned",
+      "value": "{0}-এর প্লেলিস্ট"
+    },
+    {
+      "key": "mediaPlaylist.count",
+      "value": "{1}টির মধ্যে {0}টি ক্লিপ"
+    },
+    {
+      "key": "mediaPlaylist.countOne",
+      "value": "1টি ক্লিপ"
+    },
+    {
+      "key": "mediaPlaylist.insert",
+      "value": "যোগ করুন"
+    },
+    {
+      "key": "mediaPlaylist.insertRelease",
+      "value": "যোগ করতে ছেড়ে দিন"
+    },
+    {
+      "key": "mediaPlaylist.insertHint",
+      "value": "একটি শেয়ার করা ভিডিও বা অডিও ক্লিপ এই বোতামে টেনে আনুন"
+    },
+    {
+      "key": "mediaPlaylist.insertReleaseHint",
+      "value": "এটি প্লেলিস্টের শেষে যাবে"
+    },
+    {
+      "key": "mediaPlaylist.insertHelp",
+      "value": "একটি শেয়ার করা ভিডিও বা অডিও ক্লিপ তুলে এই বোতামের উপর ছেড়ে দিন।"
+    },
+    {
+      "key": "mediaPlaylist.full",
+      "value": "এই প্লেলিস্টটি পূর্ণ ({0}টি ক্লিপ)।"
+    },
+    {
+      "key": "mediaPlaylist.empty",
+      "value": "প্লেলিস্টটি খালি। ভিডিও বা অডিও ক্লিপ যোগ করতে সেটি “যোগ করুন” বোতামের উপর ছাড়ুন।"
+    },
+    {
+      "key": "mediaPlaylist.repeatOn",
+      "value": "পুনরাবৃত্তি চালু"
+    },
+    {
+      "key": "mediaPlaylist.repeatOff",
+      "value": "পুনরাবৃত্তি বন্ধ"
+    },
+    {
+      "key": "mediaPlaylist.nowPlaying",
+      "value": "{0}/{1} · {2}"
+    },
+    {
+      "key": "mediaPlaylist.nothingPlaying",
+      "value": "কিছুই চলছে না"
+    },
+    {
+      "key": "mediaPlaylist.pressPlay",
+      "value": "প্লেলিস্ট শুরু করতে চালান বোতাম চাপুন"
+    },
+    {
+      "key": "mediaPlaylist.finished",
+      "value": "প্লেলিস্ট শেষ হয়েছে"
+    },
+    {
+      "key": "mediaPlaylist.queued",
+      "value": "চলার আগে ডাউনলোড হবে"
+    },
+    {
+      "key": "mediaPlaylist.unavailable",
+      "value": "আর শেয়ার করা নেই"
+    }
+  ]
+}

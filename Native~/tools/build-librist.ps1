@@ -59,6 +59,16 @@ $Src = Join-Path $Work "librist"
 git clone --depth 1 -b $LibristRef $LibristRepo $Src
 if ($LASTEXITCODE -ne 0) { throw "git clone of librist $LibristRef failed" }
 
+# Newer MSVC evaluates __has_include_next even behind a false defined(__clang__) and rejects it, so
+# split the clang-cl test into a nested #if; plain cl then takes the shim's own atomics.
+$Atomic = Join-Path $Src "compat/msvc/stdatomic.h"
+$AtomicText = Get-Content -Raw $Atomic
+$AtomicOld = "#if defined(__clang__) && __has_include_next(<stdatomic.h>)"
+if ($AtomicText.Contains($AtomicOld)) {
+    $AtomicText = $AtomicText.Replace($AtomicOld, "#if defined(__clang__)`n#if __has_include_next(<stdatomic.h>)`n#define BASIS_CLANG_STDATOMIC 1`n#endif`n#endif`n#if defined(BASIS_CLANG_STDATOMIC)")
+    Set-Content -NoNewline -Path $Atomic -Value $AtomicText
+}
+
 # No external mbedTLS on the path -> librist builds its bundled copy and links it in.
 meson setup "$Src/build" "$Src" --default-library=static --buildtype=release
 if ($LASTEXITCODE -ne 0) { throw "meson setup failed" }

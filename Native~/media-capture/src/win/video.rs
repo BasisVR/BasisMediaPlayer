@@ -632,3 +632,99 @@ fn capture(shared: &Arc<Shared>, target: Target) -> Result<(), CaptureError> {
 fn bitrate_now(shared: &Shared) -> u32 {
     shared.bitrate_kbps.load(Ordering::Acquire)
 }
+
+pub(crate) fn feed_encoder(
+    config: &crate::CaptureConfig,
+    source: (u32, u32),
+    out: (u32, u32),
+    bitrate_kbps: u32,
+) -> Result<Box<dyn crate::feed::FrameEncoder>, CaptureError> {
+    let (device, context) = create_device()?;
+    let converter = Converter::new(&device, &context, source, out, config.fps)?;
+    let settings = Settings {
+        width: out.0,
+        height: out.1,
+        fps: config.fps,
+        bitrate_kbps,
+        gop_frames: (config.fps * config.keyframe_interval_ms / 1000).max(1),
+    };
+    let encoder = Encoder::create(&device, &settings, config.encoder)?;
+    Ok(Box::new(FeedEncoder {
+        device,
+        context,
+        converter,
+        encoder,
+        bgra: Vec::new(),
+        slot: 0,
+    }))
+}
+
+struct FeedEncoder {
+    device: ID3D11Device,
+    context: ID3D11DeviceContext,
+    converter: Converter,
+    encoder: Encoder,
+    bgra: Vec<u8>,
+    slot: usize,
+}
+
+impl crate::feed::FrameEncoder for FeedEncoder {
+    fn name(&self) -> String {
+        self.encoder.name.clone()
+    }
+
+    fn hardware(&self) -> bool {
+        self.encoder.hardware
+    }
+
+    fn set_bitrate(&mut self, kbps: u32) {
+        self.encoder.set_bitrate(kbps);
+    }
+
+    fn encode(
+        &mut self,
+        frame: &crate::feed::Rgba<'_>,
+        pts_us: i64,
+        key: bool,
+        out: &mut Vec<EncodedVideo>,
+    ) -> Result<bool, CaptureError> {
+        if self.encoder.busy() {
+            self.encoder.poll(out)?;
+            return Ok(false);
+        }
+        if self.converter.source_size != (frame.width, frame.height) {
+            self.converter
+                .resize(&self.device, (frame.width, frame.height))?;
+        }
+        self.bgra.clear();
+        self.bgra.extend_from_slice(frame.data);
+        for pixel in self.bgra.as_chunks_mut::<4>().0 {
+            pixel.swap(0, 2);
+        }
+        // SAFETY: the source texture is BGRA of frame.width x frame.height and
+        // bgra holds exactly that many tightly packed rows.
+        unsafe {
+            self.context.UpdateSubresource(
+                &self.converter.source,
+                0,
+                None,
+                self.bgra.as_ptr().cast(),
+                frame.width * 4,
+                0,
+            );
+        }
+        let target = self.converter.convert(self.slot)?;
+        if self
+            .encoder
+            .encode(&self.context, target, pts_us, key, out)?
+        {
+            self.slot = (self.slot + 1) % RING;
+            return Ok(true);
+        }
+        Ok(false)
+    }
+
+    fn poll(&mut self, out: &mut Vec<EncodedVideo>) -> Result<(), CaptureError> {
+        self.encoder.poll(out)
+    }
+}

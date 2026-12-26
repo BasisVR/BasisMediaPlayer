@@ -107,6 +107,20 @@ pub(crate) fn frame_format(h: &[u8]) -> Option<(u32, u32)> {
     parse_frame_header(h).map(|info| (info.sample_rate, info.channels))
 }
 
+/// Frame length, samples per frame, sample rate and channel count from a
+/// Layer III frame header, for containers that store MP3 in chunks of
+/// their own and have to cut it back into frames.
+pub(crate) fn frame_layout(h: &[u8]) -> Option<(usize, u32, u32, u32)> {
+    parse_frame_header(h).map(|info| {
+        (
+            info.frame_len,
+            info.samples,
+            info.sample_rate,
+            info.channels,
+        )
+    })
+}
+
 /// The encoder's leading metadata frame (Xing/Info from LAME and friends,
 /// VBRI from Fraunhofer): total counts and, for Xing, a 100-entry seek
 /// table mapping time percent to byte percent. Decodes as silence, so it

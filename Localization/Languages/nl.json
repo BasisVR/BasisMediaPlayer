@@ -1,0 +1,362 @@
+{
+  "code": "nl",
+  "nativeName": "Nederlands",
+  "entries": [
+    {
+      "key": "settings.media.title",
+      "value": "Mediaspeler"
+    },
+    {
+      "key": "settings.media.description",
+      "value": "Hoe mediaspelers op deze machine video decoderen. Dit zijn instellingen per machine; ze horen bij geen enkele wereld."
+    },
+    {
+      "key": "settings.media.decode",
+      "value": "Decodeervoorkeur"
+    },
+    {
+      "key": "settings.media.decode.tooltip",
+      "value": "Welke decodeerroute een mediaspeler mag nemen. Wordt van kracht wanneer er de volgende keer een bron wordt geopend."
+    },
+    {
+      "key": "settings.media.decode.hardwareFallback",
+      "value": "Hardware, terugvallen op software"
+    },
+    {
+      "key": "settings.media.decode.hardwareOnly",
+      "value": "Alleen hardware"
+    },
+    {
+      "key": "settings.media.decode.softwareOnly",
+      "value": "Alleen software"
+    },
+    {
+      "key": "settings.media.maxActive",
+      "value": "Mediaspelers tegelijk"
+    },
+    {
+      "key": "settings.media.maxActive.tooltip",
+      "value": "Hoeveel mediaspelers tegelijk mogen afspelen. De verste stoppen en starten weer wanneer je naar ze teruggaat. 0 heft de limiet op, wat je op een headset bandbreedte en framerate kost."
+    },
+    {
+      "key": "settings.media.bufferDepth",
+      "value": "Standaard bufferdiepte (ms)"
+    },
+    {
+      "key": "settings.media.bufferDepth.tooltip",
+      "value": "Hoeveel media wordt vastgehouden voordat het afspelen begint, om een haperende verbinding op te vangen. Geldt voor elke mediaspeler die je niet afzonderlijk hebt afgesteld in het paneel Mediaspelers. 0 is Automatisch: de waarde wordt dan op basis van de verbinding bepaald, en dat is voor bijna iedereen de juiste keuze. Verhogen maakt het afspelen stabieler, maar het start trager."
+    },
+    {
+      "key": "settings.media.captions",
+      "value": "Ondertiteling standaard aan"
+    },
+    {
+      "key": "settings.media.captions.tooltip",
+      "value": "Of ondertiteling wordt getoond op een mediaspeler waarvoor je niets apart hebt ingesteld. Per speler kun je de ondertiteling in het paneel Mediaspelers aan- of uitzetten zonder dit te wijzigen."
+    },
+    {
+      "key": "settings.media.captionTextOpacity",
+      "value": "Standaard tekstdekking van ondertiteling"
+    },
+    {
+      "key": "settings.media.captionBackgroundOpacity",
+      "value": "Standaard achtergronddekking van ondertiteling"
+    },
+    {
+      "key": "settings.media.engine.title",
+      "value": "Media-engine"
+    },
+    {
+      "key": "settings.media.engine.available",
+      "value": "{0} • {1} videoroutes via hardware, {2} via software"
+    },
+    {
+      "key": "settings.media.engine.unavailable",
+      "value": "Media-engine niet beschikbaar op dit platform."
+    },
+    {
+      "key": "mediaClip.defaultName",
+      "value": "Videoclip"
+    },
+    {
+      "key": "mediaClip.defaultAudioName",
+      "value": "Audioclip"
+    },
+    {
+      "key": "mediaClip.panel.play",
+      "value": "Afspelen"
+    },
+    {
+      "key": "mediaClip.panel.pause",
+      "value": "Pauzeren"
+    },
+    {
+      "key": "mediaClip.panel.restart",
+      "value": "Opnieuw starten"
+    },
+    {
+      "key": "mediaClip.panel.remove",
+      "value": "Verwijderen"
+    },
+    {
+      "key": "mediaClip.panel.hide",
+      "value": "Verbergen"
+    },
+    {
+      "key": "mediaClip.panel.confirmRemove",
+      "value": "Bevestigen?"
+    },
+    {
+      "key": "mediaClip.status.receiving",
+      "value": "Ontvangen: {0}%"
+    },
+    {
+      "key": "mediaClip.status.preparing",
+      "value": "Voorbereiden"
+    },
+    {
+      "key": "mediaClip.status.waiting",
+      "value": "Wachten op de deler"
+    },
+    {
+      "key": "mediaClip.status.failed",
+      "value": "Deze clip kon niet worden ontvangen"
+    },
+    {
+      "key": "mediaClip.status.sharedBy",
+      "value": "Gedeeld door {0}"
+    },
+    {
+      "key": "mediaClip.popup.title",
+      "value": "Clip niet gedeeld"
+    },
+    {
+      "key": "mediaClip.popup.accept",
+      "value": "OK"
+    },
+    {
+      "key": "mediaClip.popup.locked",
+      "value": "Mediaspelers zijn in deze instance vergrendeld door een beheerder."
+    },
+    {
+      "key": "mediaClip.popup.unsupportedPlatform",
+      "value": "Vanaf dit platform kunnen geen video- en audioclips worden gedeeld."
+    },
+    {
+      "key": "mediaClip.popup.limit",
+      "value": "Je kunt maximaal {0} clips tegelijk delen. Verwijder er een om een andere te delen."
+    },
+    {
+      "key": "mediaClip.popup.readFailed",
+      "value": "{0} kon niet worden gelezen: {1}"
+    },
+    {
+      "key": "mediaClip.popup.tooLarge",
+      "value": "{0} is {1}. Clips mogen maximaal {2} zijn."
+    },
+    {
+      "key": "mediaClip.popup.notVideo",
+      "value": "{0} is geen video- of audiobestand dat de mediaspeler kan openen."
+    },
+    {
+      "key": "mediaClip.panel.show",
+      "value": "Tonen"
+    },
+    {
+      "key": "mediaClip.panel.save",
+      "value": "Opslaan"
+    },
+    {
+      "key": "mediaClip.panel.saving",
+      "value": "Bezig met opslaan"
+    },
+    {
+      "key": "mediaClip.panel.saved",
+      "value": "Opgeslagen"
+    },
+    {
+      "key": "mediaClip.panel.saveFailed",
+      "value": "Opslaan mislukt"
+    },
+    {
+      "key": "mediaClip.panel.removeForMe",
+      "value": "Voor mij verwijderen"
+    },
+    {
+      "key": "mediaClip.panel.sharedByYou",
+      "value": "Gedeeld door jou"
+    },
+    {
+      "key": "mediaClip.panel.unknownSharer",
+      "value": "iemand"
+    },
+    {
+      "key": "mediaClip.panel.details",
+      "value": "{0} · {1}"
+    },
+    {
+      "key": "mediaClip.status.hidden",
+      "value": "Verborgen voor jou"
+    },
+    {
+      "key": "mediaClip.status.locked",
+      "value": "Video- en audioclips zijn vergrendeld door een beheerder"
+    },
+    {
+      "key": "mediaClip.popup.clipsLocked",
+      "value": "Een beheerder heeft het delen van video- en audioclips in deze instance uitgezet."
+    },
+    {
+      "key": "settings.media.clips.title",
+      "value": "Gedeelde video- en audioclips"
+    },
+    {
+      "key": "settings.media.clips.description",
+      "value": "Video- en audiobestanden die spelers in de wereld plakken of slepen."
+    },
+    {
+      "key": "settings.media.clips.accept",
+      "value": "Gedeelde clips ontvangen"
+    },
+    {
+      "key": "settings.media.clips.accept.tooltip",
+      "value": "Download en speel video- en audioclips af die andere spelers delen. Als dit uitstaat, worden nieuwe clips genegeerd en blijven clips die er al zijn staan."
+    },
+    {
+      "key": "mediaClip.panel.keptBy",
+      "value": "Overgenomen door {0} nadat {1} vertrok"
+    },
+    {
+      "key": "mediaClip.panel.keptByYou",
+      "value": "Jij houdt dit nu {0} is vertrokken"
+    },
+    {
+      "key": "mediaClip.panel.adoptFailed",
+      "value": "Overnemen is niet gelukt ({0}), dus nieuwkomers krijgen dit niet"
+    },
+    {
+      "key": "mediaClip.panel.adoptFailed.missingFile",
+      "value": "het bestand is er niet meer"
+    },
+    {
+      "key": "settings.media.clips.persistence",
+      "value": "Media behouden"
+    },
+    {
+      "key": "settings.media.clips.persistence.tooltip",
+      "value": "Laat de afbeeldingen en video- of audioclips die je hebt gedeeld achter als je vertrekt. Een andere speler neemt ze over en ze blijven tot iedereen weg is. Als dit uitstaat, verdwijnen ze samen met jou."
+    },
+    {
+      "key": "settings.media.clips.volume",
+      "value": "Volume van gedeelde clips"
+    },
+    {
+      "key": "settings.media.clips.volume.tooltip",
+      "value": "Beginvolume voor elke gedeelde clip. De volumeregelaar onder een clip past die clip alleen voor jou aan."
+    },
+    {
+      "key": "mediaPlayer.web.unsupportedTransport",
+      "value": "Dit soort stream (RTSP, RIST, SRT en vergelijkbaar) kan niet worden afgespeeld in de webplayer. Gebruik een http(s)-video, een HLS-afspeellijst of een WHEP-stream, of kijk in de desktopapp."
+    },
+    {
+      "key": "mediaPlayer.web.localFile",
+      "value": "Bestanden op deze computer kunnen in de webplayer niet via een adres worden geopend."
+    },
+    {
+      "key": "mediaPlayer.web.localAddress",
+      "value": "Deze video staat op een lokaal netwerkadres, en dat opent de webplayer niet."
+    },
+    {
+      "key": "mediaPlayer.web.cors",
+      "value": "De server waarop deze video staat, staat niet toe dat die in de webplayer wordt getoond (de server stuurt geen CORS-headers). De host moet cross-origin-verzoeken toestaan, of je kunt in de desktopapp kijken."
+    },
+    {
+      "key": "mediaPlayer.web.network",
+      "value": "De video kon niet worden geladen. Controleer het adres en je verbinding."
+    },
+    {
+      "key": "mediaPlayer.web.format",
+      "value": "Deze browser kan dit videoformaat niet afspelen."
+    },
+    {
+      "key": "mediaPlayer.web.decode",
+      "value": "Deze browser kon de video niet decoderen."
+    },
+    {
+      "key": "mediaPlayer.web.hls",
+      "value": "Deze browser kan geen HLS-streams afspelen."
+    },
+    {
+      "key": "mediaPlaylist.owned",
+      "value": "Afspeellijst van {0}"
+    },
+    {
+      "key": "mediaPlaylist.count",
+      "value": "{0} van {1} clips"
+    },
+    {
+      "key": "mediaPlaylist.countOne",
+      "value": "1 clip"
+    },
+    {
+      "key": "mediaPlaylist.insert",
+      "value": "Invoegen"
+    },
+    {
+      "key": "mediaPlaylist.insertRelease",
+      "value": "Laat los om toe te voegen"
+    },
+    {
+      "key": "mediaPlaylist.insertHint",
+      "value": "Sleep een gedeelde video- of audioclip naar deze knop"
+    },
+    {
+      "key": "mediaPlaylist.insertReleaseHint",
+      "value": "De clip komt aan het einde van de afspeellijst"
+    },
+    {
+      "key": "mediaPlaylist.insertHelp",
+      "value": "Pak een gedeelde video- of audioclip op en laat die boven deze knop los."
+    },
+    {
+      "key": "mediaPlaylist.full",
+      "value": "Deze afspeellijst is vol ({0} clips)."
+    },
+    {
+      "key": "mediaPlaylist.empty",
+      "value": "De afspeellijst is leeg. Laat een video- of audioclip los op ‘Invoegen’ om die toe te voegen."
+    },
+    {
+      "key": "mediaPlaylist.repeatOn",
+      "value": "Herhalen aan"
+    },
+    {
+      "key": "mediaPlaylist.repeatOff",
+      "value": "Herhalen uit"
+    },
+    {
+      "key": "mediaPlaylist.nowPlaying",
+      "value": "{0}/{1} · {2}"
+    },
+    {
+      "key": "mediaPlaylist.nothingPlaying",
+      "value": "Er wordt niets afgespeeld"
+    },
+    {
+      "key": "mediaPlaylist.pressPlay",
+      "value": "Druk op Afspelen om de afspeellijst te starten"
+    },
+    {
+      "key": "mediaPlaylist.finished",
+      "value": "Einde van de afspeellijst bereikt"
+    },
+    {
+      "key": "mediaPlaylist.queued",
+      "value": "Wordt gedownload voor het afspelen"
+    },
+    {
+      "key": "mediaPlaylist.unavailable",
+      "value": "Niet meer gedeeld"
+    }
+  ]
+}

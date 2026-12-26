@@ -2012,6 +2012,14 @@ public partial class BasisMediaPlayer : MonoBehaviour, IBasisPcmSource
     {
         Texture previous = _texture;
         _texture = texture;
+        if (!ReferenceEquals(previous, texture))
+        {
+            Basis.Scripts.Common.BasisProtectedTextures.Release(previous);
+        }
+        if (texture != null && IsPushStream)
+        {
+            Basis.Scripts.Common.BasisProtectedTextures.ProtectLive(texture);
+        }
         // The cover art has an owner already: Stop destroys it by name, and it
         // is the one texture here the session never drew into.
         if (previous == null || ReferenceEquals(previous, texture)

@@ -495,7 +495,7 @@ pub extern "C" fn bm_abi_version() -> u32 {
 /// - transport scheme: "file", "http", "https", "rtsp", "rtspt", "rist"
 ///   ("rist" present only when the feature is compiled in)
 /// - container: "mp4", "ts", "m2ts", "mkv", "webm", "hls", "flac",
-///   "mp3", "adts", "ogg"
+///   "mp3", "adts", "ogg", "avi"
 ///
 /// Snapshot semantics: the blob describes the moment it was built. A
 /// capability-relevant runtime change surfaces as the

@@ -176,7 +176,7 @@ public static partial class BasisMediaUrlRouter
         ".mp4", ".m4v", ".m4a", ".m4s", ".mov",
         ".ts", ".m2ts", ".mts",
         ".m3u8",
-        ".mkv", ".webm",
+        ".mkv", ".webm", ".avi",
         ".opus", ".ogg", ".oga", ".mp3", ".flac", ".aac", ".wav", ".aif", ".aiff", ".aifc",
     };
 

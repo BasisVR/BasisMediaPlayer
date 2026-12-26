@@ -10,6 +10,7 @@ use std::thread::JoinHandle;
 use crate::{CaptureError, Shared, SourceInfo};
 
 pub(crate) use sources::{Target, resolve};
+pub(crate) use video::feed_encoder;
 
 pub fn sources() -> Vec<SourceInfo> {
     if wine::detected() {

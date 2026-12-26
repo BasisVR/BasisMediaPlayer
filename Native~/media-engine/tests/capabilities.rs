@@ -125,7 +125,7 @@ fn built_set_matches_this_build() {
     assert_eq!(scheme("rist"), cfg!(feature = "rist"));
 
     for c in [
-        "mp4", "ts", "m2ts", "mkv", "webm", "hls", "wav", "flac", "mp3", "adts", "ogg",
+        "mp4", "ts", "m2ts", "mkv", "webm", "hls", "wav", "flac", "mp3", "adts", "ogg", "avi",
     ] {
         assert!(set.containers.iter().any(|x| x == c), "{c}");
     }

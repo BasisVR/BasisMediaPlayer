@@ -8,6 +8,7 @@ mod adts;
 mod aiff;
 mod artwork;
 mod avc;
+mod avi;
 mod demuxer;
 mod event;
 mod flac;
@@ -28,6 +29,7 @@ mod wav;
 pub use adts::AdtsDemuxer;
 pub use aiff::AiffDemuxer;
 pub use artwork::Artwork;
+pub use avi::AviDemuxer;
 pub use demuxer::{AudioTrackInfo, DemuxLimits, DemuxOptions, Demuxer, MAX_NOTES, push_note};
 pub use event::{
     Au, AudioCodec, CaptionEvent, DiscontinuityReason, EosReason, Format, MetadataEvent,
@@ -57,6 +59,7 @@ pub enum ContainerKind {
     Adts,
     Wav,
     Aiff,
+    Avi,
 }
 
 /// Sniff the container from the first bytes of the stream. MP4 announces
@@ -67,9 +70,12 @@ pub fn sniff_container(head: &[u8]) -> Option<ContainerKind> {
     if head.starts_with(&[0x1A, 0x45, 0xDF, 0xA3]) {
         return Some(ContainerKind::Mkv);
     }
-    // RIFF is a container family; only the WAVE form is ours.
+    // RIFF is a container family; the WAVE and AVI forms are ours.
     if head.len() >= 12 && &head[..4] == b"RIFF" && &head[8..12] == b"WAVE" {
         return Some(ContainerKind::Wav);
+    }
+    if head.len() >= 12 && &head[..4] == b"RIFF" && &head[8..12] == b"AVI " {
+        return Some(ContainerKind::Avi);
     }
     // IFF likewise: only the AIFF and AIFF-C forms.
     if head.len() >= 12 && &head[..4] == b"FORM" && matches!(&head[8..12], b"AIFF" | b"AIFC") {
@@ -170,8 +176,11 @@ pub fn open_auto_with(
         Some(ContainerKind::Adts) => Ok(Box::new(AdtsDemuxer::open(src, limits, generation)?)),
         Some(ContainerKind::Wav) => Ok(Box::new(WavDemuxer::open(src, limits, generation)?)),
         Some(ContainerKind::Aiff) => Ok(Box::new(AiffDemuxer::open(src, limits, generation)?)),
+        Some(ContainerKind::Avi) => Ok(Box::new(AviDemuxer::open_with(
+            src, limits, generation, options,
+        )?)),
         None => Err(DemuxError::Unsupported(
-            "unrecognised container (expected MP4, MPEG-TS, Matroska, WAV, AIFF, FLAC, Ogg, MP3 or ADTS)",
+            "unrecognised container (expected MP4, MPEG-TS, Matroska, AVI, WAV, AIFF, FLAC, Ogg, MP3 or ADTS)",
         )),
     }
 }

@@ -1,6 +1,7 @@
 #[cfg(target_os = "android")]
 mod android;
 mod convert;
+mod feed;
 mod h264_bitstream;
 #[cfg(target_os = "linux")]
 mod linux;
@@ -33,6 +34,7 @@ use std::thread::JoinHandle;
 
 use serde::{Deserialize, Serialize};
 
+pub use feed::{CAMERA_PREFIX, Frame, is_camera};
 pub use opus::OpusEncoder;
 pub use queue::Queue;
 
@@ -49,6 +51,7 @@ pub const MAX_DIMENSION: u32 = 4096;
 pub enum SourceKind {
     Monitor,
     Window,
+    Camera,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -192,6 +195,8 @@ pub struct Shared {
     pub origin: std::time::Instant,
     ready: Mutex<bool>,
     wake: std::sync::Condvar,
+    feed: Mutex<feed::Feed>,
+    feed_wake: std::sync::Condvar,
 }
 
 impl Shared {
@@ -225,6 +230,8 @@ impl Shared {
             origin: std::time::Instant::now(),
             ready: Mutex::new(false),
             wake: std::sync::Condvar::new(),
+            feed: Mutex::new(feed::Feed::default()),
+            feed_wake: std::sync::Condvar::new(),
         }
     }
 
@@ -312,6 +319,10 @@ impl Capture {
 
     pub fn request_keyframe(&self) {
         self.shared.keyframe.store(true, Ordering::Release);
+    }
+
+    pub fn push_frame(&self, frame: feed::Frame<'_>) -> bool {
+        feed::push(&self.shared, frame)
     }
 
     pub fn set_bitrate(&self, kbps: u32) {
@@ -405,7 +416,14 @@ pub fn supported() -> bool {
     }
 }
 
+pub fn camera_supported() -> bool {
+    feed::supported()
+}
+
 fn platform_open(shared: &Arc<Shared>) -> Result<Vec<JoinHandle<()>>, CaptureError> {
+    if is_camera(&shared.config.source_id) {
+        return feed::open(shared);
+    }
     #[cfg(windows)]
     {
         win::open(shared)

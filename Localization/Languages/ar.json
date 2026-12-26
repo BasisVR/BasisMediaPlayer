@@ -1,0 +1,362 @@
+{
+  "code": "ar",
+  "nativeName": "العربية",
+  "entries": [
+    {
+      "key": "settings.media.title",
+      "value": "مشغّل الوسائط"
+    },
+    {
+      "key": "settings.media.description",
+      "value": "كيفية فك مشغّلات الوسائط على هذا الجهاز لترميز الفيديو. هذه إعدادات خاصة بكل جهاز؛ وليست جزءًا من أي عالم."
+    },
+    {
+      "key": "settings.media.decode",
+      "value": "تفضيل فك الترميز"
+    },
+    {
+      "key": "settings.media.decode.tooltip",
+      "value": "مسار فك الترميز الذي يمكن لمشغّل الوسائط سلوكه. يسري مفعوله عند فتح مصدر في المرة التالية."
+    },
+    {
+      "key": "settings.media.decode.hardwareFallback",
+      "value": "العتاد، مع التراجع إلى البرمجيات"
+    },
+    {
+      "key": "settings.media.decode.hardwareOnly",
+      "value": "العتاد فقط"
+    },
+    {
+      "key": "settings.media.decode.softwareOnly",
+      "value": "البرمجيات فقط"
+    },
+    {
+      "key": "settings.media.maxActive",
+      "value": "مشغّلات الوسائط في وقت واحد"
+    },
+    {
+      "key": "settings.media.maxActive.tooltip",
+      "value": "عدد مشغّلات الوسائط التي يمكن تشغيلها في وقت واحد. تتوقف الأبعد منها وتعود للعمل عندما ترجع إليها. القيمة 0 تزيل الحد، وهو ما سيكلّفك على سماعة الرأس عرض النطاق ومعدل الإطارات."
+    },
+    {
+      "key": "settings.media.bufferDepth",
+      "value": "عمق المخزن المؤقت الافتراضي (ms)"
+    },
+    {
+      "key": "settings.media.bufferDepth.tooltip",
+      "value": "مقدار الوسائط المحتجزة قبل التشغيل، لتجاوز تقطّع الاتصال. ينطبق على كل مشغّل وسائط لم تضبطه بشكل منفرد من لوحة مشغّلات الوسائط. القيمة 0 تعني تلقائي، إذ تُحسب القيمة من الاتصال، وهي الخيار الصحيح للجميع تقريبًا. رفعها يجعل التشغيل أكثر ثباتًا وأبطأ في البدء."
+    },
+    {
+      "key": "settings.media.captions",
+      "value": "التسميات التوضيحية مفعّلة افتراضيًا"
+    },
+    {
+      "key": "settings.media.captions.tooltip",
+      "value": "ما إذا كانت التسميات التوضيحية تُعرض على مشغّل وسائط لم تحدد له ذلك بشكل منفرد. يمكن تشغيل أي مشغّل أو إيقافه من لوحة مشغّلات الوسائط دون تغيير هذا الخيار."
+    },
+    {
+      "key": "settings.media.captionTextOpacity",
+      "value": "عتامة نص التسميات التوضيحية الافتراضية"
+    },
+    {
+      "key": "settings.media.captionBackgroundOpacity",
+      "value": "عتامة خلفية التسميات التوضيحية الافتراضية"
+    },
+    {
+      "key": "settings.media.engine.title",
+      "value": "المحرك"
+    },
+    {
+      "key": "settings.media.engine.available",
+      "value": "{0} • مسارات فيديو بالعتاد: {1}، بالبرمجيات: {2}"
+    },
+    {
+      "key": "settings.media.engine.unavailable",
+      "value": "المحرك غير متاح على هذه المنصة."
+    },
+    {
+      "key": "mediaClip.defaultName",
+      "value": "مقطع فيديو"
+    },
+    {
+      "key": "mediaClip.defaultAudioName",
+      "value": "مقطع صوتي"
+    },
+    {
+      "key": "mediaClip.panel.play",
+      "value": "تشغيل"
+    },
+    {
+      "key": "mediaClip.panel.pause",
+      "value": "إيقاف مؤقت"
+    },
+    {
+      "key": "mediaClip.panel.restart",
+      "value": "إعادة البدء"
+    },
+    {
+      "key": "mediaClip.panel.remove",
+      "value": "إزالة"
+    },
+    {
+      "key": "mediaClip.panel.hide",
+      "value": "إخفاء"
+    },
+    {
+      "key": "mediaClip.panel.confirmRemove",
+      "value": "تأكيد؟"
+    },
+    {
+      "key": "mediaClip.status.receiving",
+      "value": "جارٍ الاستلام {0}%"
+    },
+    {
+      "key": "mediaClip.status.preparing",
+      "value": "جارٍ التحضير"
+    },
+    {
+      "key": "mediaClip.status.waiting",
+      "value": "في انتظار صاحب المشاركة"
+    },
+    {
+      "key": "mediaClip.status.failed",
+      "value": "تعذّر استلام هذا المقطع"
+    },
+    {
+      "key": "mediaClip.status.sharedBy",
+      "value": "مشاركة من {0}"
+    },
+    {
+      "key": "mediaClip.popup.title",
+      "value": "لم تتم مشاركة المقطع"
+    },
+    {
+      "key": "mediaClip.popup.accept",
+      "value": "موافق"
+    },
+    {
+      "key": "mediaClip.popup.locked",
+      "value": "قفل أحد المشرفين مشغّلات الوسائط في هذا المثيل."
+    },
+    {
+      "key": "mediaClip.popup.unsupportedPlatform",
+      "value": "لا يمكن مشاركة مقاطع الفيديو والصوت من هذه المنصة."
+    },
+    {
+      "key": "mediaClip.popup.limit",
+      "value": "أقصى عدد من المقاطع يمكنك مشاركته في وقت واحد: {0}. أزل مقطعًا لمشاركة آخر."
+    },
+    {
+      "key": "mediaClip.popup.readFailed",
+      "value": "تعذّرت قراءة {0}: {1}"
+    },
+    {
+      "key": "mediaClip.popup.tooLarge",
+      "value": "حجم {0} هو {1}. أقصى حجم للمقطع هو {2}."
+    },
+    {
+      "key": "mediaClip.popup.notVideo",
+      "value": "{0} ليس ملف فيديو أو صوت يمكن لمشغّل الوسائط فتحه."
+    },
+    {
+      "key": "mediaClip.panel.show",
+      "value": "إظهار"
+    },
+    {
+      "key": "mediaClip.panel.save",
+      "value": "حفظ"
+    },
+    {
+      "key": "mediaClip.panel.saving",
+      "value": "جارٍ الحفظ"
+    },
+    {
+      "key": "mediaClip.panel.saved",
+      "value": "تم الحفظ"
+    },
+    {
+      "key": "mediaClip.panel.saveFailed",
+      "value": "فشل الحفظ"
+    },
+    {
+      "key": "mediaClip.panel.removeForMe",
+      "value": "إزالة لديّ فقط"
+    },
+    {
+      "key": "mediaClip.panel.sharedByYou",
+      "value": "مشاركة منك"
+    },
+    {
+      "key": "mediaClip.panel.unknownSharer",
+      "value": "شخص ما"
+    },
+    {
+      "key": "mediaClip.panel.details",
+      "value": "{0} · {1}"
+    },
+    {
+      "key": "mediaClip.status.hidden",
+      "value": "مخفي لديك"
+    },
+    {
+      "key": "mediaClip.status.locked",
+      "value": "قفل أحد المشرفين مقاطع الفيديو والصوت"
+    },
+    {
+      "key": "mediaClip.popup.clipsLocked",
+      "value": "أوقف أحد المشرفين مشاركة مقاطع الفيديو والصوت في هذا المثيل."
+    },
+    {
+      "key": "settings.media.clips.title",
+      "value": "مقاطع الفيديو والصوت المشتركة"
+    },
+    {
+      "key": "settings.media.clips.description",
+      "value": "ملفات الفيديو والصوت التي يلصقها اللاعبون أو يفلتونها في العالم."
+    },
+    {
+      "key": "settings.media.clips.accept",
+      "value": "استلام المقاطع المشتركة"
+    },
+    {
+      "key": "settings.media.clips.accept.tooltip",
+      "value": "نزّل مقاطع الفيديو والصوت التي يشاركها اللاعبون الآخرون وشغّلها. عند الإيقاف، تُتجاهل المقاطع الجديدة وتبقى المقاطع الموجودة هنا."
+    },
+    {
+      "key": "mediaClip.panel.keptBy",
+      "value": "يحتفظ به {0} بعد مغادرة {1}"
+    },
+    {
+      "key": "mediaClip.panel.keptByYou",
+      "value": "أنت تحتفظ به الآن بعد مغادرة {0}"
+    },
+    {
+      "key": "mediaClip.panel.adoptFailed",
+      "value": "تعذّر تولّي هذا المقطع ({0})، لذلك لن يصل إلى القادمين الجدد"
+    },
+    {
+      "key": "mediaClip.panel.adoptFailed.missingFile",
+      "value": "لم يعد الملف موجودًا هنا"
+    },
+    {
+      "key": "settings.media.clips.persistence",
+      "value": "استمرار الوسائط"
+    },
+    {
+      "key": "settings.media.clips.persistence.tooltip",
+      "value": "اترك الصور ومقاطع الفيديو أو الصوت التي شاركتها بعد مغادرتك. يتولاها لاعب آخر وتبقى حتى يغادر الجميع. عند الإيقاف، تختفي معك."
+    },
+    {
+      "key": "settings.media.clips.volume",
+      "value": "مستوى صوت المقاطع المشتركة"
+    },
+    {
+      "key": "settings.media.clips.volume.tooltip",
+      "value": "مستوى الصوت الابتدائي لكل مقطع مشترك. شريط تمرير الصوت أسفل المقطع يغيّر صوته لديك فقط."
+    },
+    {
+      "key": "mediaPlayer.web.unsupportedTransport",
+      "value": "لا يمكن تشغيل هذا النوع من البث (RTSP وRIST وSRT وما شابهها) في مشغل الويب. استخدم فيديو http(s) أو قائمة تشغيل HLS أو بث WHEP، أو شاهده في تطبيق سطح المكتب."
+    },
+    {
+      "key": "mediaPlayer.web.localFile",
+      "value": "لا يمكن فتح الملفات الموجودة على هذا الكمبيوتر عبر العنوان في مشغل الويب."
+    },
+    {
+      "key": "mediaPlayer.web.localAddress",
+      "value": "هذا الفيديو على عنوان في شبكة محلية، ومشغل الويب لا يفتح هذه العناوين."
+    },
+    {
+      "key": "mediaPlayer.web.cors",
+      "value": "الخادم الذي يستضيف هذا الفيديو لا يسمح بعرضه في مشغل الويب (لا يرسل ترويسات CORS). يجب أن يسمح المضيف بالطلبات من مصادر أخرى، أو يمكنك المشاهدة في تطبيق سطح المكتب."
+    },
+    {
+      "key": "mediaPlayer.web.network",
+      "value": "تعذّر تحميل الفيديو. تحقق من العنوان ومن اتصالك."
+    },
+    {
+      "key": "mediaPlayer.web.format",
+      "value": "لا يمكن لهذا المتصفح تشغيل تنسيق الفيديو هذا."
+    },
+    {
+      "key": "mediaPlayer.web.decode",
+      "value": "تعذّر على هذا المتصفح فك ترميز الفيديو."
+    },
+    {
+      "key": "mediaPlayer.web.hls",
+      "value": "لا يمكن لهذا المتصفح تشغيل بث HLS."
+    },
+    {
+      "key": "mediaPlaylist.owned",
+      "value": "قائمة تشغيل {0}"
+    },
+    {
+      "key": "mediaPlaylist.count",
+      "value": "المقاطع: {0} من {1}"
+    },
+    {
+      "key": "mediaPlaylist.countOne",
+      "value": "مقطع واحد"
+    },
+    {
+      "key": "mediaPlaylist.insert",
+      "value": "إدراج"
+    },
+    {
+      "key": "mediaPlaylist.insertRelease",
+      "value": "أفلت للإضافة"
+    },
+    {
+      "key": "mediaPlaylist.insertHint",
+      "value": "اسحب مقطع فيديو أو صوت مشتركًا إلى هذا الزر"
+    },
+    {
+      "key": "mediaPlaylist.insertReleaseHint",
+      "value": "سيُضاف إلى نهاية قائمة التشغيل"
+    },
+    {
+      "key": "mediaPlaylist.insertHelp",
+      "value": "التقط مقطع فيديو أو صوت مشتركًا وأفلته فوق هذا الزر."
+    },
+    {
+      "key": "mediaPlaylist.full",
+      "value": "قائمة التشغيل هذه ممتلئة (عدد المقاطع: {0})."
+    },
+    {
+      "key": "mediaPlaylist.empty",
+      "value": "قائمة التشغيل فارغة. أفلت مقطع فيديو أو صوت على زر «إدراج» لإضافته."
+    },
+    {
+      "key": "mediaPlaylist.repeatOn",
+      "value": "التكرار مفعّل"
+    },
+    {
+      "key": "mediaPlaylist.repeatOff",
+      "value": "التكرار متوقف"
+    },
+    {
+      "key": "mediaPlaylist.nowPlaying",
+      "value": "{0}/{1} · {2}"
+    },
+    {
+      "key": "mediaPlaylist.nothingPlaying",
+      "value": "لا شيء قيد التشغيل"
+    },
+    {
+      "key": "mediaPlaylist.pressPlay",
+      "value": "اضغط زر التشغيل لبدء قائمة التشغيل"
+    },
+    {
+      "key": "mediaPlaylist.finished",
+      "value": "انتهت قائمة التشغيل"
+    },
+    {
+      "key": "mediaPlaylist.queued",
+      "value": "يُنزَّل قبل تشغيله"
+    },
+    {
+      "key": "mediaPlaylist.unavailable",
+      "value": "لم تعد مشاركته متاحة"
+    }
+  ]
+}

@@ -1,0 +1,362 @@
+{
+  "code": "de",
+  "nativeName": "Deutsch",
+  "entries": [
+    {
+      "key": "settings.media.title",
+      "value": "Medienplayer"
+    },
+    {
+      "key": "settings.media.description",
+      "value": "Wie Medienplayer auf diesem Rechner Videos dekodieren. Diese Einstellungen gelten pro Rechner und gehören zu keiner Welt."
+    },
+    {
+      "key": "settings.media.decode",
+      "value": "Dekodierungspräferenz"
+    },
+    {
+      "key": "settings.media.decode.tooltip",
+      "value": "Welchen Dekodierungsweg ein Medienplayer nehmen darf. Wirkt beim nächsten Öffnen einer Quelle."
+    },
+    {
+      "key": "settings.media.decode.hardwareFallback",
+      "value": "Hardware, Rückfall auf Software"
+    },
+    {
+      "key": "settings.media.decode.hardwareOnly",
+      "value": "Nur Hardware"
+    },
+    {
+      "key": "settings.media.decode.softwareOnly",
+      "value": "Nur Software"
+    },
+    {
+      "key": "settings.media.maxActive",
+      "value": "Gleichzeitige Medienplayer"
+    },
+    {
+      "key": "settings.media.maxActive.tooltip",
+      "value": "Wie viele Medienplayer gleichzeitig abspielen dürfen. Die am weitesten entfernten stoppen und starten wieder, wenn du zu ihnen zurückkehrst. 0 hebt das Limit auf, was dich auf einem Headset Bandbreite und Bildrate kostet."
+    },
+    {
+      "key": "settings.media.bufferDepth",
+      "value": "Standard-Puffertiefe (ms)"
+    },
+    {
+      "key": "settings.media.bufferDepth.tooltip",
+      "value": "Wie viel Medieninhalt vor der Wiedergabe zurückgehalten wird, um eine wacklige Verbindung zu überbrücken. Gilt für jeden Medienplayer, den du nicht einzeln im Medienplayer-Panel eingestellt hast. 0 bedeutet Automatisch: Der Wert wird anhand der Verbindung ermittelt und ist für fast alle die richtige Wahl. Ein höherer Wert macht die Wiedergabe stabiler, sie startet dafür aber langsamer."
+    },
+    {
+      "key": "settings.media.captions",
+      "value": "Untertitel standardmäßig an"
+    },
+    {
+      "key": "settings.media.captions.tooltip",
+      "value": "Ob Untertitel auf einem Medienplayer angezeigt werden, für den du nichts Eigenes festgelegt hast. Für jeden einzelnen Player lassen sie sich im Medienplayer-Panel ein- oder ausschalten, ohne dies zu ändern."
+    },
+    {
+      "key": "settings.media.captionTextOpacity",
+      "value": "Standard-Textdeckkraft der Untertitel"
+    },
+    {
+      "key": "settings.media.captionBackgroundOpacity",
+      "value": "Standard-Hintergrunddeckkraft der Untertitel"
+    },
+    {
+      "key": "settings.media.engine.title",
+      "value": "Medien-Engine"
+    },
+    {
+      "key": "settings.media.engine.available",
+      "value": "{0} • {1} Videowege per Hardware, {2} per Software"
+    },
+    {
+      "key": "settings.media.engine.unavailable",
+      "value": "Medien-Engine auf dieser Plattform nicht verfügbar."
+    },
+    {
+      "key": "mediaClip.defaultName",
+      "value": "Videoclip"
+    },
+    {
+      "key": "mediaClip.defaultAudioName",
+      "value": "Audioclip"
+    },
+    {
+      "key": "mediaClip.panel.play",
+      "value": "Abspielen"
+    },
+    {
+      "key": "mediaClip.panel.pause",
+      "value": "Pause"
+    },
+    {
+      "key": "mediaClip.panel.restart",
+      "value": "Neu starten"
+    },
+    {
+      "key": "mediaClip.panel.remove",
+      "value": "Entfernen"
+    },
+    {
+      "key": "mediaClip.panel.hide",
+      "value": "Ausblenden"
+    },
+    {
+      "key": "mediaClip.panel.confirmRemove",
+      "value": "Bestätigen?"
+    },
+    {
+      "key": "mediaClip.status.receiving",
+      "value": "Wird empfangen: {0} %"
+    },
+    {
+      "key": "mediaClip.status.preparing",
+      "value": "Wird vorbereitet"
+    },
+    {
+      "key": "mediaClip.status.waiting",
+      "value": "Warten auf die teilende Person"
+    },
+    {
+      "key": "mediaClip.status.failed",
+      "value": "Dieser Clip konnte nicht empfangen werden"
+    },
+    {
+      "key": "mediaClip.status.sharedBy",
+      "value": "Geteilt von {0}"
+    },
+    {
+      "key": "mediaClip.popup.title",
+      "value": "Clip nicht geteilt"
+    },
+    {
+      "key": "mediaClip.popup.accept",
+      "value": "OK"
+    },
+    {
+      "key": "mediaClip.popup.locked",
+      "value": "Medienplayer sind in dieser Instanz von einem Admin gesperrt."
+    },
+    {
+      "key": "mediaClip.popup.unsupportedPlatform",
+      "value": "Von dieser Plattform aus können keine Video- und Audioclips geteilt werden."
+    },
+    {
+      "key": "mediaClip.popup.limit",
+      "value": "Du kannst höchstens {0} Clips gleichzeitig teilen. Entferne einen, um einen weiteren zu teilen."
+    },
+    {
+      "key": "mediaClip.popup.readFailed",
+      "value": "{0} konnte nicht gelesen werden: {1}"
+    },
+    {
+      "key": "mediaClip.popup.tooLarge",
+      "value": "{0} ist {1} groß. Clips dürfen höchstens {2} groß sein."
+    },
+    {
+      "key": "mediaClip.popup.notVideo",
+      "value": "{0} ist keine Video- oder Audiodatei, die der Medienplayer öffnen kann."
+    },
+    {
+      "key": "mediaClip.panel.show",
+      "value": "Anzeigen"
+    },
+    {
+      "key": "mediaClip.panel.save",
+      "value": "Speichern"
+    },
+    {
+      "key": "mediaClip.panel.saving",
+      "value": "Wird gespeichert"
+    },
+    {
+      "key": "mediaClip.panel.saved",
+      "value": "Gespeichert"
+    },
+    {
+      "key": "mediaClip.panel.saveFailed",
+      "value": "Speichern fehlgeschlagen"
+    },
+    {
+      "key": "mediaClip.panel.removeForMe",
+      "value": "Für mich entfernen"
+    },
+    {
+      "key": "mediaClip.panel.sharedByYou",
+      "value": "Von dir geteilt"
+    },
+    {
+      "key": "mediaClip.panel.unknownSharer",
+      "value": "jemand"
+    },
+    {
+      "key": "mediaClip.panel.details",
+      "value": "{0} · {1}"
+    },
+    {
+      "key": "mediaClip.status.hidden",
+      "value": "Für dich ausgeblendet"
+    },
+    {
+      "key": "mediaClip.status.locked",
+      "value": "Video- und Audioclips sind von einem Admin gesperrt"
+    },
+    {
+      "key": "mediaClip.popup.clipsLocked",
+      "value": "Ein Admin hat das Teilen von Video- und Audioclips in dieser Instanz deaktiviert."
+    },
+    {
+      "key": "settings.media.clips.title",
+      "value": "Geteilte Video- und Audioclips"
+    },
+    {
+      "key": "settings.media.clips.description",
+      "value": "Video- und Audiodateien, die Spieler in die Welt einfügen oder hineinziehen."
+    },
+    {
+      "key": "settings.media.clips.accept",
+      "value": "Geteilte Clips empfangen"
+    },
+    {
+      "key": "settings.media.clips.accept.tooltip",
+      "value": "Lädt Video- und Audioclips herunter, die andere Spieler teilen, und spielt sie ab. Wenn deaktiviert, werden neue Clips ignoriert, bereits vorhandene bleiben erhalten."
+    },
+    {
+      "key": "mediaClip.panel.keptBy",
+      "value": "Von {0} übernommen, nachdem {1} gegangen ist"
+    },
+    {
+      "key": "mediaClip.panel.keptByYou",
+      "value": "Du behältst dies, nachdem {0} gegangen ist"
+    },
+    {
+      "key": "mediaClip.panel.adoptFailed",
+      "value": "Konnte nicht übernommen werden ({0}), neu Beitretende erhalten es daher nicht"
+    },
+    {
+      "key": "mediaClip.panel.adoptFailed.missingFile",
+      "value": "die Datei ist nicht mehr vorhanden"
+    },
+    {
+      "key": "settings.media.clips.persistence",
+      "value": "Medien beibehalten"
+    },
+    {
+      "key": "settings.media.clips.persistence.tooltip",
+      "value": "Lässt die von dir geteilten Bilder sowie Video- und Audioclips zurück, wenn du gehst. Ein anderer Spieler übernimmt sie, und sie bleiben, bis alle gegangen sind. Wenn deaktiviert, verschwinden sie mit dir."
+    },
+    {
+      "key": "settings.media.clips.volume",
+      "value": "Lautstärke geteilter Clips"
+    },
+    {
+      "key": "settings.media.clips.volume.tooltip",
+      "value": "Anfangslautstärke für jeden geteilten Clip. Der Lautstärkeregler unter einem Clip ändert diesen Clip nur für dich."
+    },
+    {
+      "key": "mediaPlayer.web.unsupportedTransport",
+      "value": "Diese Art von Stream (RTSP, RIST, SRT und ähnliche) kann im Web-Player nicht abgespielt werden. Verwende ein http(s)-Video, eine HLS-Playlist oder einen WHEP-Stream, oder sieh in der Desktop-App zu."
+    },
+    {
+      "key": "mediaPlayer.web.localFile",
+      "value": "Dateien auf diesem Computer können im Web-Player nicht über eine Adresse geöffnet werden."
+    },
+    {
+      "key": "mediaPlayer.web.localAddress",
+      "value": "Dieses Video liegt unter einer Adresse im lokalen Netzwerk, die der Web-Player nicht öffnet."
+    },
+    {
+      "key": "mediaPlayer.web.cors",
+      "value": "Der Server, auf dem dieses Video liegt, erlaubt die Anzeige im Web-Player nicht (er sendet keine CORS-Header). Der Anbieter muss Cross-Origin-Anfragen zulassen, oder du siehst dir das Video in der Desktop-App an."
+    },
+    {
+      "key": "mediaPlayer.web.network",
+      "value": "Das Video konnte nicht geladen werden. Prüfe die Adresse und deine Verbindung."
+    },
+    {
+      "key": "mediaPlayer.web.format",
+      "value": "Dieser Browser kann dieses Videoformat nicht abspielen."
+    },
+    {
+      "key": "mediaPlayer.web.decode",
+      "value": "Dieser Browser konnte das Video nicht dekodieren."
+    },
+    {
+      "key": "mediaPlayer.web.hls",
+      "value": "Dieser Browser kann keine HLS-Streams abspielen."
+    },
+    {
+      "key": "mediaPlaylist.owned",
+      "value": "Playlist von {0}"
+    },
+    {
+      "key": "mediaPlaylist.count",
+      "value": "{0} von {1} Clips"
+    },
+    {
+      "key": "mediaPlaylist.countOne",
+      "value": "1 Clip"
+    },
+    {
+      "key": "mediaPlaylist.insert",
+      "value": "Einfügen"
+    },
+    {
+      "key": "mediaPlaylist.insertRelease",
+      "value": "Zum Hinzufügen loslassen"
+    },
+    {
+      "key": "mediaPlaylist.insertHint",
+      "value": "Ziehe einen geteilten Video- oder Audioclip auf diese Schaltfläche"
+    },
+    {
+      "key": "mediaPlaylist.insertReleaseHint",
+      "value": "Er wird ans Ende der Playlist gesetzt"
+    },
+    {
+      "key": "mediaPlaylist.insertHelp",
+      "value": "Nimm einen geteilten Video- oder Audioclip auf und lass ihn über dieser Schaltfläche los."
+    },
+    {
+      "key": "mediaPlaylist.full",
+      "value": "Diese Playlist ist voll ({0} Clips)."
+    },
+    {
+      "key": "mediaPlaylist.empty",
+      "value": "Die Playlist ist leer. Lege einen Video- oder Audioclip auf „Einfügen“ ab, um ihn hinzuzufügen."
+    },
+    {
+      "key": "mediaPlaylist.repeatOn",
+      "value": "Wiederholen an"
+    },
+    {
+      "key": "mediaPlaylist.repeatOff",
+      "value": "Wiederholen aus"
+    },
+    {
+      "key": "mediaPlaylist.nowPlaying",
+      "value": "{0}/{1} · {2}"
+    },
+    {
+      "key": "mediaPlaylist.nothingPlaying",
+      "value": "Keine Wiedergabe"
+    },
+    {
+      "key": "mediaPlaylist.pressPlay",
+      "value": "Drücke „Abspielen“, um die Playlist zu starten"
+    },
+    {
+      "key": "mediaPlaylist.finished",
+      "value": "Ende der Playlist erreicht"
+    },
+    {
+      "key": "mediaPlaylist.queued",
+      "value": "Wird vor dem Abspielen heruntergeladen"
+    },
+    {
+      "key": "mediaPlaylist.unavailable",
+      "value": "Nicht mehr geteilt"
+    }
+  ]
+}

@@ -1,0 +1,362 @@
+{
+  "code": "ja",
+  "nativeName": "日本語",
+  "entries": [
+    {
+      "key": "settings.media.title",
+      "value": "メディアプレイヤー"
+    },
+    {
+      "key": "settings.media.description",
+      "value": "この端末のメディアプレイヤーが動画をデコードする方法です。端末ごとの設定で、ワールドには含まれません。"
+    },
+    {
+      "key": "settings.media.decode",
+      "value": "デコードの優先設定"
+    },
+    {
+      "key": "settings.media.decode.tooltip",
+      "value": "メディアプレイヤーが使用できるデコード方式です。次にソースを開いたときに反映されます。"
+    },
+    {
+      "key": "settings.media.decode.hardwareFallback",
+      "value": "ハードウェア（不可ならソフトウェア）"
+    },
+    {
+      "key": "settings.media.decode.hardwareOnly",
+      "value": "ハードウェアのみ"
+    },
+    {
+      "key": "settings.media.decode.softwareOnly",
+      "value": "ソフトウェアのみ"
+    },
+    {
+      "key": "settings.media.maxActive",
+      "value": "メディアプレイヤーの同時再生数"
+    },
+    {
+      "key": "settings.media.maxActive.tooltip",
+      "value": "同時に再生できるメディアプレイヤーの数です。遠いものから停止し、近くに戻ると再開します。0 にすると無制限になりますが、ヘッドセットでは帯域とフレームレートに影響します。"
+    },
+    {
+      "key": "settings.media.bufferDepth",
+      "value": "デフォルトのバッファ量（ミリ秒）"
+    },
+    {
+      "key": "settings.media.bufferDepth.tooltip",
+      "value": "不安定な接続を乗り切るために、再生前にためておくメディアの量です。「メディアプレイヤー」パネルで個別に調整していないすべてのメディアプレイヤーに適用されます。0 は自動で、接続状況から判断します。ほとんどの人にはこれが最適です。値を上げると再生は安定しますが、始まるまでの時間が長くなります。"
+    },
+    {
+      "key": "settings.media.captions",
+      "value": "字幕をデフォルトでオン"
+    },
+    {
+      "key": "settings.media.captions.tooltip",
+      "value": "個別に設定していないメディアプレイヤーで字幕を表示するかどうかです。この設定を変えなくても、「メディアプレイヤー」パネルでプレイヤーごとにオン/オフを切り替えられます。"
+    },
+    {
+      "key": "settings.media.captionTextOpacity",
+      "value": "字幕の文字の不透明度（デフォルト）"
+    },
+    {
+      "key": "settings.media.captionBackgroundOpacity",
+      "value": "字幕の背景の不透明度（デフォルト）"
+    },
+    {
+      "key": "settings.media.engine.title",
+      "value": "エンジン"
+    },
+    {
+      "key": "settings.media.engine.available",
+      "value": "{0} • ハードウェア動画方式 {1}、ソフトウェア {2}"
+    },
+    {
+      "key": "settings.media.engine.unavailable",
+      "value": "このプラットフォームではエンジンを利用できません。"
+    },
+    {
+      "key": "mediaClip.defaultName",
+      "value": "動画クリップ"
+    },
+    {
+      "key": "mediaClip.defaultAudioName",
+      "value": "音声クリップ"
+    },
+    {
+      "key": "mediaClip.panel.play",
+      "value": "再生"
+    },
+    {
+      "key": "mediaClip.panel.pause",
+      "value": "一時停止"
+    },
+    {
+      "key": "mediaClip.panel.restart",
+      "value": "最初から再生"
+    },
+    {
+      "key": "mediaClip.panel.remove",
+      "value": "削除"
+    },
+    {
+      "key": "mediaClip.panel.hide",
+      "value": "非表示"
+    },
+    {
+      "key": "mediaClip.panel.confirmRemove",
+      "value": "削除しますか？"
+    },
+    {
+      "key": "mediaClip.status.receiving",
+      "value": "受信中 {0}%"
+    },
+    {
+      "key": "mediaClip.status.preparing",
+      "value": "準備中"
+    },
+    {
+      "key": "mediaClip.status.waiting",
+      "value": "共有者を待っています"
+    },
+    {
+      "key": "mediaClip.status.failed",
+      "value": "このクリップを受信できませんでした"
+    },
+    {
+      "key": "mediaClip.status.sharedBy",
+      "value": "共有者: {0}"
+    },
+    {
+      "key": "mediaClip.popup.title",
+      "value": "クリップは共有されませんでした"
+    },
+    {
+      "key": "mediaClip.popup.accept",
+      "value": "OK"
+    },
+    {
+      "key": "mediaClip.popup.locked",
+      "value": "このインスタンスでは、管理者がメディアプレイヤーをロックしています。"
+    },
+    {
+      "key": "mediaClip.popup.unsupportedPlatform",
+      "value": "このプラットフォームからは動画や音声のクリップを共有できません。"
+    },
+    {
+      "key": "mediaClip.popup.limit",
+      "value": "同時に共有できるクリップは {0} 個までです。別のクリップを共有するには、どれかを削除してください。"
+    },
+    {
+      "key": "mediaClip.popup.readFailed",
+      "value": "{0} を読み込めませんでした: {1}"
+    },
+    {
+      "key": "mediaClip.popup.tooLarge",
+      "value": "{0} のサイズは {1} です。クリップは {2} までです。"
+    },
+    {
+      "key": "mediaClip.popup.notVideo",
+      "value": "{0} は、メディアプレイヤーで開ける動画または音声ファイルではありません。"
+    },
+    {
+      "key": "mediaClip.panel.show",
+      "value": "表示"
+    },
+    {
+      "key": "mediaClip.panel.save",
+      "value": "保存"
+    },
+    {
+      "key": "mediaClip.panel.saving",
+      "value": "保存中"
+    },
+    {
+      "key": "mediaClip.panel.saved",
+      "value": "保存しました"
+    },
+    {
+      "key": "mediaClip.panel.saveFailed",
+      "value": "保存できませんでした"
+    },
+    {
+      "key": "mediaClip.panel.removeForMe",
+      "value": "自分の画面から削除"
+    },
+    {
+      "key": "mediaClip.panel.sharedByYou",
+      "value": "あなたが共有"
+    },
+    {
+      "key": "mediaClip.panel.unknownSharer",
+      "value": "誰か"
+    },
+    {
+      "key": "mediaClip.panel.details",
+      "value": "{0} · {1}"
+    },
+    {
+      "key": "mediaClip.status.hidden",
+      "value": "あなたには非表示"
+    },
+    {
+      "key": "mediaClip.status.locked",
+      "value": "動画と音声のクリップは管理者によってロックされています"
+    },
+    {
+      "key": "mediaClip.popup.clipsLocked",
+      "value": "このインスタンスでは、管理者が動画と音声のクリップの共有をオフにしています。"
+    },
+    {
+      "key": "settings.media.clips.title",
+      "value": "共有された動画・音声クリップ"
+    },
+    {
+      "key": "settings.media.clips.description",
+      "value": "プレイヤーがワールドに貼り付けたり、ドロップしたりした動画・音声ファイルです。"
+    },
+    {
+      "key": "settings.media.clips.accept",
+      "value": "共有クリップを受信"
+    },
+    {
+      "key": "settings.media.clips.accept.tooltip",
+      "value": "他のプレイヤーが共有した動画・音声クリップをダウンロードして再生します。オフにすると新しいクリップは無視されますが、すでにあるクリップは残ります。"
+    },
+    {
+      "key": "mediaClip.panel.keptBy",
+      "value": "{1} さんの退出後、{0} さんが引き継ぎました"
+    },
+    {
+      "key": "mediaClip.panel.keptByYou",
+      "value": "{0} さんが退出したため、あなたが引き継ぎました"
+    },
+    {
+      "key": "mediaClip.panel.adoptFailed",
+      "value": "引き継げなかったため（{0}）、これから参加する人には表示されません"
+    },
+    {
+      "key": "mediaClip.panel.adoptFailed.missingFile",
+      "value": "ファイルがもうここにありません"
+    },
+    {
+      "key": "settings.media.clips.persistence",
+      "value": "メディアを残す"
+    },
+    {
+      "key": "settings.media.clips.persistence.tooltip",
+      "value": "あなたが共有した画像や動画・音声クリップを、退出後も残します。別のプレイヤーが引き継ぎ、全員が退出するまで残ります。オフにすると、あなたの退出と同時に消えます。"
+    },
+    {
+      "key": "settings.media.clips.volume",
+      "value": "共有クリップの音量"
+    },
+    {
+      "key": "settings.media.clips.volume.tooltip",
+      "value": "共有クリップの最初の音量です。クリップの下にある音量スライダーは、そのクリップの音量を自分に対してだけ変更します。"
+    },
+    {
+      "key": "mediaPlayer.web.unsupportedTransport",
+      "value": "この種類のストリーム（RTSP、RIST、SRT など）は Web プレイヤーでは再生できません。http(s) の動画、HLS プレイリスト、WHEP ストリームを使うか、デスクトップアプリで視聴してください。"
+    },
+    {
+      "key": "mediaPlayer.web.localFile",
+      "value": "Web プレイヤーでは、このコンピューター上のファイルをアドレス指定で開くことはできません。"
+    },
+    {
+      "key": "mediaPlayer.web.localAddress",
+      "value": "この動画はローカルネットワークのアドレスにあるため、Web プレイヤーでは開けません。"
+    },
+    {
+      "key": "mediaPlayer.web.cors",
+      "value": "この動画をホストしているサーバーは、Web プレイヤーでの表示を許可していません（CORS ヘッダーが送信されていません）。ホスト側でクロスオリジンリクエストを許可してもらうか、デスクトップアプリで視聴してください。"
+    },
+    {
+      "key": "mediaPlayer.web.network",
+      "value": "動画を読み込めませんでした。アドレスと接続を確認してください。"
+    },
+    {
+      "key": "mediaPlayer.web.format",
+      "value": "このブラウザーでは、この動画形式を再生できません。"
+    },
+    {
+      "key": "mediaPlayer.web.decode",
+      "value": "このブラウザーでは動画をデコードできませんでした。"
+    },
+    {
+      "key": "mediaPlayer.web.hls",
+      "value": "このブラウザーでは HLS ストリームを再生できません。"
+    },
+    {
+      "key": "mediaPlaylist.owned",
+      "value": "{0} さんのプレイリスト"
+    },
+    {
+      "key": "mediaPlaylist.count",
+      "value": "{1} 個中 {0} 個のクリップ"
+    },
+    {
+      "key": "mediaPlaylist.countOne",
+      "value": "1 個のクリップ"
+    },
+    {
+      "key": "mediaPlaylist.insert",
+      "value": "挿入"
+    },
+    {
+      "key": "mediaPlaylist.insertRelease",
+      "value": "離すと追加"
+    },
+    {
+      "key": "mediaPlaylist.insertHint",
+      "value": "共有された動画・音声クリップをこのボタンにドラッグしてください"
+    },
+    {
+      "key": "mediaPlaylist.insertReleaseHint",
+      "value": "プレイリストの最後に追加されます"
+    },
+    {
+      "key": "mediaPlaylist.insertHelp",
+      "value": "共有された動画・音声クリップをつかみ、このボタンの上で離してください。"
+    },
+    {
+      "key": "mediaPlaylist.full",
+      "value": "このプレイリストはいっぱいです（{0} 個のクリップ）。"
+    },
+    {
+      "key": "mediaPlaylist.empty",
+      "value": "プレイリストは空です。動画・音声クリップを「挿入」にドロップして追加してください。"
+    },
+    {
+      "key": "mediaPlaylist.repeatOn",
+      "value": "リピート オン"
+    },
+    {
+      "key": "mediaPlaylist.repeatOff",
+      "value": "リピート オフ"
+    },
+    {
+      "key": "mediaPlaylist.nowPlaying",
+      "value": "{0}/{1} · {2}"
+    },
+    {
+      "key": "mediaPlaylist.nothingPlaying",
+      "value": "再生中のものはありません"
+    },
+    {
+      "key": "mediaPlaylist.pressPlay",
+      "value": "再生を押すとプレイリストが始まります"
+    },
+    {
+      "key": "mediaPlaylist.finished",
+      "value": "プレイリストの最後まで再生しました"
+    },
+    {
+      "key": "mediaPlaylist.queued",
+      "value": "再生前にダウンロードします"
+    },
+    {
+      "key": "mediaPlaylist.unavailable",
+      "value": "共有が終了しました"
+    }
+  ]
+}
