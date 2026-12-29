@@ -533,11 +533,15 @@ mod tests {
         );
         assert_eq!(
             restore_token_path_from(None, Some("/home/a".into())),
-            Some(PathBuf::from("/home/a/.local/state/basis/screencast-restore-token"))
+            Some(PathBuf::from(
+                "/home/a/.local/state/basis/screencast-restore-token"
+            ))
         );
         assert_eq!(
             restore_token_path_from(Some("relative".into()), Some("/home/a".into())),
-            Some(PathBuf::from("/home/a/.local/state/basis/screencast-restore-token"))
+            Some(PathBuf::from(
+                "/home/a/.local/state/basis/screencast-restore-token"
+            ))
         );
         assert_eq!(restore_token_path_from(None, None), None);
         assert_eq!(restore_token_path_from(None, Some(String::new())), None);
@@ -569,7 +573,10 @@ mod tests {
         write_restore_token(&path, "first").unwrap();
         write_restore_token(&path, "second").unwrap();
         assert_eq!(std::fs::read_to_string(&path).unwrap(), "second");
-        assert_eq!(std::fs::metadata(&path).unwrap().permissions().mode() & 0o777, 0o600);
+        assert_eq!(
+            std::fs::metadata(&path).unwrap().permissions().mode() & 0o777,
+            0o600
+        );
         let _ = std::fs::remove_dir_all(&dir);
     }
 

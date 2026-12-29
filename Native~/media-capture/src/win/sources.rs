@@ -5,8 +5,8 @@ use windows::Win32::Graphics::Gdi::{
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     EnumWindows, GA_ROOT, GWL_EXSTYLE, GetAncestor, GetClientRect, GetWindowLongPtrW,
-    GetWindowPlacement, GetWindowTextW, IsIconic, IsWindow,
-    IsWindowVisible, WINDOWPLACEMENT, WS_EX_TOOLWINDOW,
+    GetWindowPlacement, GetWindowTextW, IsIconic, IsWindow, IsWindowVisible, WINDOWPLACEMENT,
+    WS_EX_TOOLWINDOW,
 };
 use windows::core::BOOL;
 

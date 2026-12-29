@@ -41,6 +41,20 @@ const DECODE_TICK: Duration = Duration::from_millis(4);
 /// A consumer pull within this window keeps audio as the clock master.
 const AUDIO_LIVENESS: MediaTime = MediaTime::from_millis(500);
 
+/// Sound decoded past a full ring that is kept while the picture that starts
+/// the clock is still coming. Opening a decoder can take seconds, and sound
+/// given up meanwhile leaves a hole that throws the clock forward and costs
+/// pictures as well. The track cannot simply be held: the Bank meters both
+/// from the older one, and the picture may need what comes after.
+const SOUND_AHEAD_SECONDS: usize = 10;
+/// Ceiling on the same, in samples, since the stream names the geometry.
+const SOUND_AHEAD_MAX_SAMPLES: usize = 6 * 1024 * 1024;
+
+/// How long the sound of a split pair waits for the other source to say
+/// whether there is a picture. A source that never answers must not keep
+/// the sound from playing.
+const PICTURE_WAIT: MediaTime = MediaTime::from_secs(5);
+
 /// A video access unit this far behind the playing clock when the decoder
 /// takes it cannot be shown in time, nor can anything that depends on it,
 /// so video is discarded from there to the next keyframe. Access units
@@ -2856,6 +2870,10 @@ pub fn run_audio(px: &Arc<PipelineShared>, rx: &Receiver<MediaMsg>) {
     let mut decoder: Option<Box<dyn AudioDecoder>> = None;
     let mut producer: Option<AudioProducer> = None;
     let mut pending: Option<Pending> = None;
+    // Chunks behind a pending one that waits for the first picture.
+    let mut ahead: std::collections::VecDeque<Pending> = std::collections::VecDeque::new();
+    // Wall time the sound first waited for the other source of a split pair.
+    let mut waiting_since: Option<MediaTime> = None;
     // Where this generation's audio starts: where the source's sound
     // begins, which removes encoder priming, or the floor of a seek that
     // landed ahead of its target, which removes the lead-in kept to warm
@@ -2906,6 +2924,7 @@ pub fn run_audio(px: &Arc<PipelineShared>, rx: &Receiver<MediaMsg>) {
         let flush_pending = Generation(px.shared.generation.load(Ordering::Relaxed)) != generation;
         if flush_pending {
             pending = None;
+            ahead.clear();
             lead = None;
             pending_au = None;
         }
@@ -2915,8 +2934,11 @@ pub fn run_audio(px: &Arc<PipelineShared>, rx: &Receiver<MediaMsg>) {
         //    first pull. A chunk stuck against one is discarded once the
         //    consumer has been inert for the liveness window, so it cannot
         //    stall the pipeline and a headless session cannot deadlock
-        //    behind a consumer that never pulls. The rule applies in every
-        //    state and is the same one the Ended logic uses.
+        //    behind a consumer that never pulls. The rule is the same one
+        //    the Ended logic uses, and applies in every state but one: until
+        //    the first picture starts the clock nobody can pull, so decoding
+        //    goes on past the full ring (see `SOUND_AHEAD_SECONDS`).
+        let mut decode_ahead = false;
         if let (Some(chunk), Some(out)) = (pending.as_mut(), producer.as_mut()) {
             let rate = out.sample_rate().max(1);
             let channels = out.channels().max(1) as usize;
@@ -2950,7 +2972,14 @@ pub fn run_audio(px: &Arc<PipelineShared>, rx: &Receiver<MediaMsg>) {
                             wall,
                             px.audio_shared.last_pull_wall_us.load(Ordering::Relaxed),
                         );
-                        if live_consumer {
+                        let room = (SOUND_AHEAD_SECONDS * rate as usize * channels)
+                            .min(SOUND_AHEAD_MAX_SAMPLES);
+                        decode_ahead = !live
+                            && lead.is_none()
+                            && !px.clock_playing.load(Ordering::Relaxed)
+                            && px.playable.expects_picture()
+                            && ahead.iter().map(|c| c.data.len()).sum::<usize>() < room;
+                        if live_consumer || decode_ahead {
                             park_since = None;
                         } else if wall - *park_since.get_or_insert(wall) > AUDIO_LIVENESS {
                             px.diag
@@ -2971,23 +3000,39 @@ pub fn run_audio(px: &Arc<PipelineShared>, rx: &Receiver<MediaMsg>) {
                     lead = None;
                 }
             }
+            if pending.is_none() {
+                pending = ahead.pop_front();
+            }
         }
 
         // 2. Pull decoder output when the previous chunk is fully placed.
         if !flush_pending
-            && pending.is_none()
+            && (pending.is_none() || decode_ahead)
             && let Some(active) = decoder.as_mut()
         {
             match active.try_output() {
                 Ok(Some(chunk)) => {
-                    pending = Some(accept_chunk(
+                    // Another geometry comes with a ring of its own, and what
+                    // was laid out for the old one cannot go into it.
+                    if producer.as_ref().is_some_and(|out| {
+                        out.sample_rate() != chunk.sample_rate || out.channels() != chunk.channels
+                    }) {
+                        pending = None;
+                        ahead.clear();
+                    }
+                    let chunk = accept_chunk(
                         px,
                         &mut producer,
                         generation,
                         chunk,
                         lead_from.take().map(|from| (from, origin_us)),
                         &mut lead,
-                    ));
+                    );
+                    if pending.is_none() {
+                        pending = Some(chunk);
+                    } else {
+                        ahead.push_back(chunk);
+                    }
                 }
                 Ok(None) => {}
                 Err(e) => {
@@ -2998,9 +3043,16 @@ pub fn run_audio(px: &Arc<PipelineShared>, rx: &Receiver<MediaMsg>) {
         }
 
         // 2b. Audio-only sessions and live sessions start the parked clock
-        //     at the first banked PCM's pts.
+        //     at the first banked PCM's pts. The two sources of a split pair
+        //     open on their own, so sound that comes first waits a while
+        //     for the other to say whether there is a picture.
         if !px.video_active.load(Ordering::Relaxed) || live {
-            let ringing = producer.as_ref().is_some_and(|p| !p.is_drained());
+            let ringing = producer.as_ref().is_some_and(|p| !p.is_drained()) && {
+                let wall = px.wall.now();
+                live || px.split.get().is_none()
+                    || !px.playable.expects_picture()
+                    || wall - *waiting_since.get_or_insert(wall) > PICTURE_WAIT
+            };
             let state = px.state();
             if ringing
                 && state == State::Buffering as u32
@@ -3243,6 +3295,7 @@ pub fn run_audio(px: &Arc<PipelineShared>, rx: &Receiver<MediaMsg>) {
                 }
                 let (codec, sample_rate, channels, codec_private) = announced;
                 current_audio = Some((codec, sample_rate, channels, codec_private.clone()));
+                ahead.clear();
                 match open_audio_decoder(codec, sample_rate, channels, &codec_private) {
                     Ok(d) => {
                         let (out_rate, out_channels) = d.output_format();
@@ -3306,6 +3359,7 @@ pub fn run_audio(px: &Arc<PipelineShared>, rx: &Receiver<MediaMsg>) {
                 );
                 lead = None;
                 pending = None;
+                ahead.clear();
                 pending_au = None;
                 park_since = None;
                 draining = false;
@@ -4153,5 +4207,149 @@ mod tests {
             ids[1],
             "a re-announced track keeps the id it was given"
         );
+    }
+}
+
+#[cfg(test)]
+mod sound_ahead_of_the_picture_tests {
+    use super::*;
+    use media_demux::{AudioCodec, ByteSource, SourceError, TrackId};
+    use std::sync::atomic::AtomicBool;
+
+    /// Never answers until it is told to stop, so the session under test
+    /// stays opening and runs no threads of its own beside the test's.
+    struct Silent(Arc<AtomicBool>);
+
+    /// Lets the source go even when an assertion fails, as the session
+    /// joins its opener when it is dropped.
+    struct Release(Arc<AtomicBool>);
+
+    impl Drop for Release {
+        fn drop(&mut self) {
+            self.0.store(true, Ordering::Relaxed);
+        }
+    }
+
+    impl Silent {
+        fn wait(&self) {
+            while !self.0.load(Ordering::Relaxed) {
+                std::thread::sleep(Duration::from_millis(5));
+            }
+        }
+    }
+
+    impl ByteSource for Silent {
+        fn size(&mut self) -> Result<Option<u64>, SourceError> {
+            self.wait();
+            Ok(Some(0))
+        }
+
+        fn read_at(&mut self, _: u64, _: &mut [u8]) -> Result<usize, SourceError> {
+            self.wait();
+            Ok(0)
+        }
+    }
+
+    fn until(what: &str, mut done: impl FnMut() -> bool) {
+        let start = Instant::now();
+        while !done() {
+            assert!(start.elapsed() < Duration::from_secs(20), "{what}");
+            std::thread::sleep(Duration::from_millis(5));
+        }
+    }
+
+    /// A tenth of a second of 48 kHz mono.
+    fn sound(at_ms: i64) -> Au {
+        let pts = MediaTime::from_millis(at_ms);
+        Au {
+            track: TrackId(1),
+            data: vec![0; 4_800 * 2],
+            pts,
+            dts: pts,
+            key: true,
+            generation: Generation(0),
+        }
+    }
+
+    /// Sound that is ready first neither starts the clock nor is thrown away
+    /// while the picture's decoder opens, whether the picture has been
+    /// routed yet (one source) or not (a split pair). Once the picture is
+    /// refused, or its source does not answer in time, the sound starts on
+    /// its own.
+    #[test]
+    fn sound_waits_whole_for_the_picture_that_starts_the_clock() {
+        for (routed, answers) in [(true, true), (false, true), (false, false)] {
+            let stop = Arc::new(AtomicBool::new(false));
+            let mut session = crate::Session::open_with_source(
+                crate::OpenRequest::new("test://silent".to_owned()),
+                Box::new(Silent(Arc::clone(&stop))),
+            );
+            let release = Release(stop);
+            let px = Arc::clone(session.pipeline());
+            let mut bank = Bank::new(
+                media_bank::BankConfig {
+                    liveness: media_bank::Liveness::Vod,
+                    ..media_bank::BankConfig::default()
+                },
+                Generation(0),
+            )
+            .expect("default bank config");
+            // Past its startup hold, as once the session's sound is routed.
+            let wall = px.wall.now();
+            bank.push(wall, StreamEvent::Au(sound(0)));
+            bank.push(wall, StreamEvent::Au(sound(5_000)));
+            assert!(bank.pop_due(wall).is_some() && !bank.holding(wall));
+            *px.bank.bank.lock().expect("bank lock") = bank;
+            px.shared
+                .state
+                .store(State::Buffering as u32, Ordering::Relaxed);
+            px.playable.announced(TrackKind::Audio);
+            px.playable.announced(TrackKind::Video);
+            px.video_active.store(routed, Ordering::Relaxed);
+            if !routed {
+                let _ = px.split.set(SplitLegs::new());
+            }
+
+            let (tx, rx) = std::sync::mpsc::sync_channel(64);
+            let audio_px = Arc::clone(&px);
+            let audio = std::thread::spawn(move || run_audio(&audio_px, &rx));
+            tx.send(MediaMsg::Format(Format::Audio {
+                codec: AudioCodec::Pcm,
+                sample_rate: 48_000,
+                channels: 1,
+                codec_private: vec![0, 1, 1],
+            }))
+            .expect("audio thread");
+            // Four seconds, twice what the ring holds.
+            for i in 0..40 {
+                tx.send(MediaMsg::Au(sound(i * 100))).expect("audio thread");
+            }
+            let newest = || px.audio_shared.newest_pts_us.load(Ordering::Relaxed);
+            until("the ring never filled", || newest() == 2_000_000);
+            std::thread::sleep(Duration::from_millis(1_200));
+            let drops = px
+                .diag
+                .stage(Stage::AudioRing)
+                .drops
+                .load(Ordering::Relaxed);
+            assert_eq!(drops, 0, "sound thrown away before the first picture");
+            assert!(
+                !px.clock_playing.load(Ordering::Relaxed),
+                "the clock left without the picture"
+            );
+
+            px.video_active.store(false, Ordering::Relaxed);
+            if answers {
+                px.playable.refused(TrackKind::Video, "no video");
+            }
+            until("the sound never started", || {
+                px.clock_playing.load(Ordering::Relaxed)
+            });
+
+            px.shared.stop.store(true, Ordering::Relaxed);
+            audio.join().expect("audio thread");
+            drop(release);
+            session.close();
+        }
     }
 }

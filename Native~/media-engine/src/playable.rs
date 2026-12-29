@@ -101,6 +101,13 @@ impl Playable {
         })
     }
 
+    /// Whether a picture plays or may still come: one is announced and not
+    /// refused, or the source that would carry it has not said yet.
+    pub fn expects_picture(&self) -> bool {
+        let bits = self.bits.load(Ordering::SeqCst);
+        bits & VIDEO_REFUSED == 0 && (bits & VIDEO_SEEN != 0 || bits & VIDEO_LEG_SETTLED == 0)
+    }
+
     /// Whichever of two racing marks lands second sees both, so one of
     /// them always makes the call, and only one makes it.
     fn mark(&self, bit: u32) -> Option<String> {
@@ -116,6 +123,23 @@ impl Playable {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_picture_is_expected_until_the_source_has_none_or_it_is_refused() {
+        let p = Playable::default();
+        p.announced(TrackKind::Audio);
+        p.settled(Leg::Audio);
+        assert!(p.expects_picture(), "the picture's source has not said yet");
+        p.settled(Leg::Video);
+        assert!(!p.expects_picture());
+
+        let p = Playable::default();
+        p.announced(TrackKind::Video);
+        p.settled(Leg::Single);
+        assert!(p.expects_picture());
+        p.refused(TrackKind::Video, "no video");
+        assert!(!p.expects_picture());
+    }
 
     #[test]
     fn a_refused_video_with_audio_announced_plays_on() {

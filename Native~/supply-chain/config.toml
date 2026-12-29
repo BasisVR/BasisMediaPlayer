@@ -384,6 +384,10 @@ criteria = "safe-to-deploy"
 version = "0.4.7"
 criteria = "safe-to-deploy"
 
+[[exemptions.form_urlencoded]]
+version = "1.2.3"
+criteria = "safe-to-deploy"
+
 [[exemptions.four-cc]]
 version = "0.4.0"
 criteria = "safe-to-deploy"
@@ -754,6 +758,10 @@ criteria = "safe-to-deploy"
 
 [[exemptions.pin-project-lite]]
 version = "0.2.17"
+criteria = "safe-to-deploy"
+
+[[exemptions.pin-project-lite]]
+version = "0.2.19"
 criteria = "safe-to-deploy"
 
 [[exemptions.piper]]
@@ -1140,6 +1148,10 @@ criteria = "safe-to-deploy"
 version = "2.5.8"
 criteria = "safe-to-deploy"
 
+[[exemptions.url]]
+version = "2.5.9"
+criteria = "safe-to-deploy"
+
 [[exemptions.uuid]]
 version = "1.29.0"
 criteria = "safe-to-deploy"
@@ -1288,8 +1300,16 @@ criteria = "safe-to-deploy"
 version = "5.19.0"
 criteria = "safe-to-deploy"
 
+[[exemptions.zbus]]
+version = "5.19.1"
+criteria = "safe-to-deploy"
+
 [[exemptions.zbus_macros]]
 version = "5.19.0"
+criteria = "safe-to-deploy"
+
+[[exemptions.zbus_macros]]
+version = "5.19.1"
 criteria = "safe-to-deploy"
 
 [[exemptions.zbus_names]]
