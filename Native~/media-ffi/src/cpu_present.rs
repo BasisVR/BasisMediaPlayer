@@ -129,7 +129,10 @@ pub unsafe extern "C" fn bm_session_take_bgra(
             return BM_ERR_SIZE;
         }
         if let Some(ahead) = entry.pipeline.bgra_ahead.take(frame.pts_us) {
-            if ahead.width == frame.width && ahead.height == frame.height && ahead.bgra.len() == needed {
+            if ahead.width == frame.width
+                && ahead.height == frame.height
+                && ahead.bgra.len() == needed
+            {
                 // SAFETY: caller contract: dst holds cap bytes, checked to cover
                 // the converted frame.
                 unsafe { std::ptr::copy_nonoverlapping(ahead.bgra.as_ptr(), dst, needed) };
@@ -237,7 +240,13 @@ mod tests {
             assert!(nv12_to_bgra(&f, &mut taken));
             assert!(prepared == taken, "{w}x{h}");
         }
-        assert!(!prepare_bgra(&Nv12Frame { data: vec![0; 4], ..frame(16, 16, 0, 0, 0, YuvMatrix::Bt709, YuvRange::Limited) }, &mut prepared));
+        assert!(!prepare_bgra(
+            &Nv12Frame {
+                data: vec![0; 4],
+                ..frame(16, 16, 0, 0, 0, YuvMatrix::Bt709, YuvRange::Limited)
+            },
+            &mut prepared
+        ));
     }
 
     #[test]

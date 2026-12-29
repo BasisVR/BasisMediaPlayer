@@ -115,11 +115,10 @@ mod build {
         let super_len = 24 + 16;
         for (n, s) in streams.iter().enumerate() {
             let mine = chunks.iter().filter(|c| usize::from(c.0) == n);
-            let length = if s.sample_size > 0 {
-                mine.map(|c| c.2.len() as u32).sum::<u32>() / s.sample_size
-            } else {
-                mine.count() as u32
-            };
+            let bytes: u32 = mine.clone().map(|c| c.2.len() as u32).sum();
+            let length = bytes
+                .checked_div(s.sample_size)
+                .unwrap_or_else(|| mine.count() as u32);
             let mut strh = vec![0u8; 56];
             strh[32..36].copy_from_slice(&length.to_le_bytes());
             strh[..4].copy_from_slice(s.kind);

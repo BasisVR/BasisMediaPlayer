@@ -49,6 +49,15 @@ ignore = [
     "RUSTSEC-2026-0370",
     "RUSTSEC-2026-0371",
     "RUSTSEC-2026-0372",
+    # chrono is unmaintained. m3u8-rs 6.0.1, its latest release, uses it for
+    # the date tags of HLS playlists and cannot be built without it. Drop
+    # this when m3u8-rs moves to another crate.
+    "RUSTSEC-2026-0543",
+    # curve25519-dalek 4.1.3 comes in through str0m's pure-Rust DTLS backend
+    # (dimpl). The fault is in its AVX-512 code, which 4.x builds only with
+    # a nightly compiler; rust-toolchain.toml pins a stable one. The fixed
+    # 5.1 line needs str0m 0.25; drop this when str0m moves.
+    "RUSTSEC-2026-0620",
 ]
 
 [bans]

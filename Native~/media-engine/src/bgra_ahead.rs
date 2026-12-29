@@ -161,7 +161,9 @@ impl BgraAhead {
     }
 
     pub fn missed(&self, pts_us: i64) {
-        if self.submitted_pts.load(Ordering::Relaxed) < pts_us || self.backoff.load(Ordering::Relaxed) != 0 {
+        if self.submitted_pts.load(Ordering::Relaxed) < pts_us
+            || self.backoff.load(Ordering::Relaxed) != 0
+        {
             return;
         }
         let misses = self.misses.load(Ordering::Relaxed) + 1;
@@ -305,7 +307,10 @@ mod tests {
         assert!(ahead.submit(nv12(&ahead, 7, 9)));
         wait_for(&ahead, 1);
         let got = ahead.take(7).expect("converted on the converter thread");
-        assert_eq!((got.width, got.height, got.bgra.len(), got.bgra[0]), (4, 2, 32, 9));
+        assert_eq!(
+            (got.width, got.height, got.bgra.len(), got.bgra[0]),
+            (4, 2, 32, 9)
+        );
     }
 
     #[test]
