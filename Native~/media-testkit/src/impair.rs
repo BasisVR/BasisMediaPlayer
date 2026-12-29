@@ -1,8 +1,8 @@
 //! The deterministic impairment source: seeded delay/gap schedules
 //! wrapped around any [`ByteSource`]. A wrapped source stalls its reads
-//! inside each gap window and delivers normally between them; composition
-//! with [`PacedSource`] turns a local file into a 1x live edge with a
-//! recorded impairment on top.
+//! inside each gap window and delivers normally between them.
+//! [`PacedSource`] turns a local file into a 1x live edge, with a recorded
+//! impairment of its own ([`PacedSource::with_outages`]).
 //!
 //! Time comes through [`WallClock`] so unit tests replay schedules
 //! virtually; `bm-probe impair` wires [`RealClock`] into a real session, so
@@ -176,6 +176,7 @@ pub struct PacedSource {
     inner: Box<dyn ByteSource>,
     bytes_per_sec: u64,
     clock: Arc<dyn WallClock>,
+    outages: Option<ImpairProfile>,
 }
 
 impl PacedSource {
@@ -184,7 +185,23 @@ impl PacedSource {
             inner,
             bytes_per_sec: bytes_per_sec.max(1),
             clock,
+            outages: None,
         }
+    }
+
+    /// Hold back what the edge emits inside the profile's windows until each
+    /// window ends, as [`crate::ArrivalSchedule`] does for the sizing model.
+    /// Bytes from before a window have arrived and stay readable inside it.
+    /// [`ImpairedSource`] stalls the reader itself, so there a reader that
+    /// misses the short space between two windows by a few milliseconds
+    /// waits out the whole next one: an outage the recording does not have.
+    pub fn with_outages(mut self, profile: ImpairProfile) -> Self {
+        self.outages = Some(profile);
+        self
+    }
+
+    fn outage(&self, at: MediaTime) -> Option<(MediaTime, MediaTime)> {
+        self.outages.as_ref().and_then(|p| p.active_window(at))
     }
 }
 
@@ -199,8 +216,9 @@ impl ByteSource for PacedSource {
         // Block until at least one byte past `offset` has arrived; a return
         // of 0 must mean the *inner* source ended, never "not yet".
         loop {
-            let arrived =
-                (self.clock.now().as_micros().max(0) as u64) * self.bytes_per_sec / 1_000_000;
+            let now = self.clock.now();
+            let edge = self.outage(now).map_or(now, |(start, _)| start);
+            let arrived = (edge.as_micros().max(0) as u64) * self.bytes_per_sec / 1_000_000;
             if arrived > offset {
                 let window = (arrived - offset).min(buf.len() as u64) as usize;
                 return self.inner.read_at(offset, &mut buf[..window]);
@@ -209,9 +227,10 @@ impl ByteSource for PacedSource {
             let due = (offset + 1)
                 .saturating_mul(1_000_000)
                 .div_ceil(self.bytes_per_sec);
-            let now = self.clock.now();
-            let deadline = MediaTime::from_micros(due as i64).max(now + MediaTime::from_micros(1));
-            self.clock.sleep_until(deadline);
+            let due = MediaTime::from_micros(due as i64);
+            let due = self.outage(due.max(now)).map_or(due, |(_, end)| end);
+            self.clock
+                .sleep_until(due.max(now + MediaTime::from_micros(1)));
         }
     }
 }
@@ -307,6 +326,42 @@ mod tests {
         source.read_at(2000, &mut far).unwrap();
         assert!(clock.now() >= MediaTime::from_secs(2));
         assert!(clock.now() < MediaTime::from_millis(2200));
+    }
+
+    /// Two outages with 30 ms between them. A reader that comes back late
+    /// from the first still gets all of what arrived in between, and only
+    /// what was emitted inside the second waits for its end.
+    #[test]
+    fn a_late_reader_gets_no_outage_beyond_the_recorded_ones() {
+        let clock = Arc::new(VirtualClock {
+            now: Mutex::new(MediaTime::ZERO),
+        });
+        let profile = ImpairProfile {
+            name: "two-gaps".into(),
+            windows: vec![
+                (MediaTime::from_secs(1), MediaTime::from_secs(3)),
+                (MediaTime::from_millis(3030), MediaTime::from_secs(4)),
+            ],
+        };
+        let mut source = PacedSource::new(
+            Box::new(MemSource(vec![0xAA; 10_000])),
+            1000, // 1000 B/s
+            Arc::clone(&clock) as Arc<dyn WallClock>,
+        )
+        .with_outages(profile);
+
+        let mut buf = [0u8; 500];
+        // Emitted at 1.5 s, inside the first outage.
+        source.read_at(1500, &mut buf).unwrap();
+        assert_eq!(clock.now(), MediaTime::from_secs(3));
+        // The reader is 60 ms late, which is inside the second outage.
+        clock.sleep_until(MediaTime::from_millis(3060));
+        assert_eq!(source.read_at(2000, &mut buf).unwrap(), 500);
+        assert_eq!(source.read_at(2500, &mut buf).unwrap(), 500);
+        assert_eq!(source.read_at(3000, &mut buf).unwrap(), 30);
+        assert_eq!(clock.now(), MediaTime::from_millis(3060));
+        source.read_at(3030, &mut buf).unwrap();
+        assert_eq!(clock.now(), MediaTime::from_secs(4));
     }
 
     #[test]

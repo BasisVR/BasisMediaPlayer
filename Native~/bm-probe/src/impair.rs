@@ -47,11 +47,12 @@ pub fn run(options: &Options) -> ExitCode {
     let clock: Arc<dyn WallClock> = Arc::new(RealClock::new());
 
     // The underlying lane: a live URL is already paced at 1x by reality; a
-    // local TS file is paced here so the schedule means the same thing.
-    let inner: Box<dyn ByteSource> =
+    // local TS file is paced here, with the outages in what arrives rather
+    // than in when it is read, so a late reader adds none of its own.
+    let source: Box<dyn ByteSource> =
         if options.url.starts_with("http://") || options.url.starts_with("https://") {
             match crate::open_live_source(&options.url, options.allow_local) {
-                Ok(source) => source,
+                Ok(source) => Box::new(ImpairedSource::new(source, profile, Arc::clone(&clock))),
                 Err(e) => {
                     eprintln!("impair: {e}");
                     return ExitCode::FAILURE;
@@ -79,20 +80,21 @@ pub fn run(options: &Options) -> ExitCode {
                 return ExitCode::FAILURE;
             };
             println!("pacing {} at {rate} B/s (1x)", options.url);
-            Box::new(PacedSource::new(
-                Box::new(media_demux::MemSource(bytes)),
-                rate,
-                Arc::clone(&clock),
-            ))
+            Box::new(
+                PacedSource::new(
+                    Box::new(media_demux::MemSource(bytes)),
+                    rate,
+                    Arc::clone(&clock),
+                )
+                .with_outages(profile),
+            )
         };
-
-    let impaired = ImpairedSource::new(inner, profile, Arc::clone(&clock));
 
     let mut request = OpenRequest::new(options.url.clone());
     request.liveness = SourceLiveness::Live;
     request.allow_local_addresses = options.allow_local;
     request.buffer_depth_ms = options.depth_ms;
-    let mut session = Session::open_with_source(request, Box::new(impaired));
+    let mut session = Session::open_with_source(request, source);
     let shared = session.shared().clone();
     let px = session.pipeline().clone();
 
