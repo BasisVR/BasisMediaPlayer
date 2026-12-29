@@ -1,7 +1,9 @@
 using Unity.Scripting.LifecycleManagement;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Net;
+using System.Text.RegularExpressions;
 using UnityEngine;
 
 /// <summary>
@@ -96,6 +98,110 @@ public static partial class BasisMediaUrlRouter
             }
         }
         return false;
+    }
+
+    /// <summary>Schemes the engine fetches over the network.</summary>
+    [NoAutoStaticsCleanup] private static readonly string[] NetworkSchemes = { "http", "https", "rtsp", "rtspt", "rtmp", "rtmps", "whep", "wheps", "rist" };
+
+    [NoAutoStaticsCleanup] private static readonly Regex ParentSegment = new Regex(@"(?<=[/\\?#])\.\.(?=[/\\?#]|$)", RegexOptions.CultureInvariant);
+
+    [NoAutoStaticsCleanup] private static readonly Regex Unclean = new Regex(@"(?<=[/\\?#])(?:\.|%2e){2}(?=[/\\?#]|$)|[\\\x00-\x1f\x7f]", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+
+    [NoAutoStaticsCleanup] private static readonly Regex Authority = new Regex(@"^[A-Za-z][A-Za-z0-9+.\-]*://(?:[^/?#\\]*@)?(?<host>\[[0-9A-Fa-f:.]+\]|[^/?#\\@:\[\]\s%]+)(?::[0-9]{0,5})?(?=[/?#]|$)", RegexOptions.CultureInvariant);
+
+    // Read as a part of an IPv4 address, which this host is not.
+    [NoAutoStaticsCleanup] private static readonly Regex NumericLabel = new Regex("^(?:[0-9]+|0[xX][0-9A-Fa-f]*)$", RegexOptions.CultureInvariant);
+
+    [NoAutoStaticsCleanup] private static readonly Regex SchemePrefix = new Regex(@"^\s*[A-Za-z][A-Za-z0-9+.\-]+:", RegexOptions.CultureInvariant);
+
+    /// <summary>
+    /// The URL as an absolute network address, or false when it is anything else. The text stays as it is,
+    /// because signed links cover it exactly, unless it has a parent segment, a backslash or a
+    /// control character: then it is the cleaned form, without dot segments in the query and the fragment either.
+    /// The host is always the one this client judged.
+    /// </summary>
+    public static bool TryNetworkAddress(string url, out string address)
+    {
+        address = null;
+        if (string.IsNullOrWhiteSpace(url) || url.IndexOf("://", StringComparison.Ordinal) < 0)
+        {
+            return false;
+        }
+        string text = url.Trim();
+        try
+        {
+            if (!Uri.TryCreate(text, UriKind.Absolute, out Uri uri) || uri.IsFile || string.IsNullOrEmpty(uri.Host) || Array.IndexOf(NetworkSchemes, uri.Scheme) < 0)
+            {
+                return false;
+            }
+            if (Unclean.IsMatch(text))
+            {
+                text = ParentSegment.Replace(uri.AbsoluteUri, "%2E%2E");
+            }
+            Match match = Authority.Match(text);
+            string host = uri.HostNameType == UriHostNameType.IPv6 ? "[" + IPAddress.Parse(uri.Host.Trim('[', ']')) + "]" : uri.IdnHost;
+            if (!match.Success || !IsPlainHost(host, uri.HostNameType))
+            {
+                return false;
+            }
+            Group written = match.Groups["host"];
+            address = string.Equals(written.Value, host, StringComparison.OrdinalIgnoreCase) ? text : text.Substring(0, written.Index) + host + text.Substring(written.Index + written.Length);
+            return true;
+        }
+        catch (Exception exception) when (exception is FormatException || exception is ArgumentException || exception is InvalidOperationException || exception is IndexOutOfRangeException)
+        {
+            return false;
+        }
+    }
+
+    // A host every address parser reads the same way.
+    private static bool IsPlainHost(string host, UriHostNameType kind)
+    {
+        if (kind == UriHostNameType.IPv4 || kind == UriHostNameType.IPv6)
+        {
+            return true;
+        }
+        string[] labels = host.Split('.');
+        IdnMapping mapping = new IdnMapping();
+        foreach (string label in labels)
+        {
+            foreach (char c in label)
+            {
+                if (!(c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '-' || c == '_'))
+                {
+                    return false;
+                }
+            }
+            if (label.StartsWith("xn--", StringComparison.OrdinalIgnoreCase) && !string.Equals(mapping.GetAscii(mapping.GetUnicode(label)), label, StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+        }
+        string last = labels[labels.Length - 1].Length == 0 && labels.Length > 1 ? labels[labels.Length - 2] : labels[labels.Length - 1];
+        return last.Length > 0 && !NumericLabel.IsMatch(last);
+    }
+
+    /// <summary>
+    /// What the engine is handed for <paramref name="url"/>: a network address (<see cref="TryNetworkAddress"/>), a path as it is.
+    /// Text that looks like an address but is none of the known kinds is refused rather than read as a path.
+    /// </summary>
+    public static bool TryEngineAddress(string url, out string address)
+    {
+        address = url;
+        if (string.IsNullOrEmpty(url)) return false;
+        if (url.StartsWith(BasisMediaNative.PushScheme, StringComparison.OrdinalIgnoreCase)) return true;
+        if (url.IndexOf("://", StringComparison.Ordinal) < 0 && !SchemePrefix.IsMatch(url)) return true;
+        return TryNetworkAddress(url, out address);
+    }
+
+    /// <summary>
+    /// True when the (normalised) URL is neither a network address nor one of the client's own schemes. Only a person or
+    /// <see cref="BasisMediaPlayer.LoadLocalPath"/> opens a file; content and other players name network addresses.
+    /// </summary>
+    public static bool IsLocalFile(string url)
+    {
+        if (string.IsNullOrWhiteSpace(url) || BasisMediaClipProtocol.IsClipUrl(url) || IsInternalUrl(url)) return false;
+        return !TryNetworkAddress(url, out _);
     }
 
     // Delimiters that end the path portion of a URL (query / fragment), hoisted so

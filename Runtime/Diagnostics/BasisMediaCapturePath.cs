@@ -18,7 +18,9 @@ public static class BasisMediaCapturePath
     /// <c>Application.persistentDataPath</c>, falling back to
     /// <paramref name="defaultName"/> when it is empty. Returns null with a
     /// reason in <paramref name="refusal"/> when the result would sit outside
-    /// that root.
+    /// that root. The file always has the extension of
+    /// <paramref name="defaultName"/>, so a capture only ever replaces a
+    /// capture.
     /// </summary>
     public static string Resolve(string nameOrPath, string defaultName, out string refusal)
     {
@@ -43,11 +45,19 @@ public static class BasisMediaCapturePath
         string rootWithSeparator = root.EndsWith(Path.DirectorySeparatorChar.ToString())
             ? root
             : root + Path.DirectorySeparatorChar;
-        if (!full.StartsWith(rootWithSeparator, StringComparison.OrdinalIgnoreCase) && full != root)
+        // Folder names differ by case where the separator is a slash.
+        StringComparison comparison = Path.DirectorySeparatorChar == '\\' ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        if (!full.StartsWith(rootWithSeparator, comparison) && full != root)
         {
             refusal = "the capture path must sit under Application.persistentDataPath";
             return null;
         }
-        return full;
+        if (full.Length <= rootWithSeparator.Length || full.IndexOf(':', rootWithSeparator.Length) >= 0)
+        {
+            refusal = "the capture path must name a file";
+            return null;
+        }
+        string extension = Path.GetExtension(defaultName);
+        return string.Equals(Path.GetExtension(full), extension, StringComparison.OrdinalIgnoreCase) ? full : full + extension;
     }
 }

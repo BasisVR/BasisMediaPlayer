@@ -72,7 +72,7 @@ public static class BasisMediaSettings
         new("mediaclipacceptshared", new BasisPlatformDefault<bool>(true));
 
     public static BasisSettingsBinding<float> ClipVolume =
-        new("mediaclipvolume", new BasisPlatformDefault<float>(1f));
+        new("mediaclipvolume_v2", new BasisPlatformDefault<float>(0.5f));
 
     /// <summary>Touches the binding so the static constructor runs, then pushes
     /// the stored decode preference into the engine.</summary>

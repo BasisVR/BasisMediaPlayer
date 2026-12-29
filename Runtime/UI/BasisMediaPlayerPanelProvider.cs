@@ -505,6 +505,7 @@ public partial class BasisMediaPlayerPanelProvider : BasisMenuActionProvider<Bas
         // seek slider above). Pressing it acquires control first.
         _resyncEveryoneRow = PanelElementDescriptor.BuildActionRow(content, "MediaPlayerResyncEveryone");
         PanelButton resyncAllBtn = PanelButton.CreateNew(_resyncEveryoneRow);
+        Basis.Scripts.UI.BasisExactClick.Mark(resyncAllBtn);
         resyncAllBtn.Descriptor.SetTitle(BasisLocalization.Get("mediaPlayer.resyncEveryone"));
         resyncAllBtn.OnClicked += () =>
         {
@@ -898,6 +899,7 @@ public partial class BasisMediaPlayerPanelProvider : BasisMenuActionProvider<Bas
     private void BuildAdminGroup(RectTransform parent)
     {
         _adminGroup = PanelElementDescriptor.CreateNew(PanelElementDescriptor.ElementStyles.Group, parent);
+        Basis.Scripts.UI.BasisExactClick.Mark(_adminGroup);
         _adminGroup.SetTitle(BasisLocalization.Get("mediaPlayer.admin"));
         _adminGroup.SetDescription(BasisLocalization.Get("mediaPlayer.admin.description"));
         RectTransform content = _adminGroup.ContentParent;

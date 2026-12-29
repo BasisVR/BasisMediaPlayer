@@ -911,7 +911,24 @@ public partial class BasisMediaPlayer : MonoBehaviour, IBasisPcmSource
         // than failing to open.
         string authored = ResolvedUrl;
         if (playOnStart && !string.IsNullOrEmpty(authored))
-            LoadUrl(authored);
+            LoadUrl(authored, false, IsSavedInProjectScene(authored));
+    }
+
+    /// <summary>In the editor a creator's own scene may play a file of the creator.</summary>
+    bool IsSavedInProjectScene(string address)
+    {
+#if UNITY_EDITOR
+        string path = gameObject.scene.path;
+        if (!BasisMediaUrlRouter.IsLocalFile(address) || string.IsNullOrEmpty(path) || !System.IO.File.Exists(path))
+            return false;
+        string escaped = address.Replace("\\", "\\\\");
+        foreach (string line in System.IO.File.ReadLines(path))
+        {
+            if (line.IndexOf(address, StringComparison.Ordinal) >= 0 || line.IndexOf(escaped, StringComparison.Ordinal) >= 0)
+                return true;
+        }
+#endif
+        return false;
     }
 
     /// <summary>Open a split pair: a video-only source and the
@@ -921,6 +938,8 @@ public partial class BasisMediaPlayer : MonoBehaviour, IBasisPcmSource
     /// first, as <see cref="Open(string)"/> does.</summary>
     public void Open(string sourceUrl, string sourceAudioUrl)
     {
+        if (RefusesLocalFile(sourceUrl, false) || RefusesLocalFile(sourceAudioUrl, false))
+            return;
         // Both legs are fetched, so both are asked about. Coming back through
         // Open after the first answer is what reaches the second check.
         if (!IsApproved(sourceUrl))
@@ -946,9 +965,11 @@ public partial class BasisMediaPlayer : MonoBehaviour, IBasisPcmSource
     /// </summary>
     public void LoadUrl(string sourceUrl) => LoadUrl(sourceUrl, false);
 
-    internal void LoadUrl(string sourceUrl, bool viewerAsked)
+    internal void LoadUrl(string sourceUrl, bool viewerAsked) => LoadUrl(sourceUrl, viewerAsked, viewerAsked);
+
+    void LoadUrl(string sourceUrl, bool viewerAsked, bool mayBeFile)
     {
-        if (!PrepareUserUrl(ref sourceUrl))
+        if (!PrepareUserUrl(ref sourceUrl) || RefusesLocalFile(sourceUrl, mayBeFile))
             return;
         if (!IsApproved(sourceUrl))
         {
@@ -974,6 +995,16 @@ public partial class BasisMediaPlayer : MonoBehaviour, IBasisPcmSource
         }
         sourceUrl = BasisMediaUrlRouter.NormalizeUrl(sourceUrl);
         return !string.IsNullOrEmpty(sourceUrl);
+    }
+
+    /// <summary>A file of this computer is opened only when its viewer asked
+    /// for it, now or earlier on this player.</summary>
+    bool RefusesLocalFile(string sourceUrl, bool viewerAsked)
+    {
+        if (viewerAsked || string.IsNullOrEmpty(sourceUrl) || string.Equals(sourceUrl, _approvedUrl, StringComparison.Ordinal) || !BasisMediaUrlRouter.IsLocalFile(sourceUrl))
+            return false;
+        BasisDebug.LogWarning("[BasisMedia] this address is not a network address and was not opened.", BasisDebug.LogTag.Video);
+        return true;
     }
 
     void OpenPreparedUrl(string sourceUrl)
@@ -1051,7 +1082,7 @@ public partial class BasisMediaPlayer : MonoBehaviour, IBasisPcmSource
     /// </summary>
     internal void WhenApproved(string sourceUrl, Action<string> open, Action<bool> declined, bool viewerAsked)
     {
-        if (!PrepareUserUrl(ref sourceUrl))
+        if (!PrepareUserUrl(ref sourceUrl) || RefusesLocalFile(sourceUrl, viewerAsked))
         {
             declined?.Invoke(false);
             return;
@@ -1172,6 +1203,12 @@ public partial class BasisMediaPlayer : MonoBehaviour, IBasisPcmSource
         // the liveness hint included.
         if (BasisNetworkModeration.MediaPlayerBlockedLocally)
             return;
+        // Only a received clip is a file here; every other answer is a stream on the network.
+        if (!BasisMediaClipProtocol.IsClipUrl(media.SourceUrl) && (RefusesLocalFile(media.Url, false) || RefusesLocalFile(media.AudioUrl, false)))
+        {
+            ReportLoadError(new NotSupportedException("the resolved stream is not a network address"));
+            return;
+        }
         liveness = media.Liveness;
         // The URL fields keep what a person actually asked for. What a
         // resolver extracted is issued per client and carries an expiry, so
@@ -1279,6 +1316,8 @@ public partial class BasisMediaPlayer : MonoBehaviour, IBasisPcmSource
     /// </summary>
     public void Open(string sourceUrl)
     {
+        if (RefusesLocalFile(sourceUrl, false))
+            return;
         if (!IsApproved(sourceUrl))
         {
             RequestUrlApproval(sourceUrl, approved => OpenStreams(approved, audioUrl));
@@ -1322,7 +1361,12 @@ public partial class BasisMediaPlayer : MonoBehaviour, IBasisPcmSource
         path = path.Trim();
         if (path.StartsWith("file://", StringComparison.OrdinalIgnoreCase))
             path = path.Substring("file://".Length);
-        Open(path, null);
+        if (IsApproved(path))
+        {
+            OpenStreams(path, null);
+            return;
+        }
+        RequestUrlApproval(path, approved => OpenStreams(approved, null));
     }
 
     /// <summary>Open a described source. The URL, the
@@ -1334,7 +1378,8 @@ public partial class BasisMediaPlayer : MonoBehaviour, IBasisPcmSource
     /// position and metadata apply once the source has opened.</summary>
     public void LoadSource(BasisMediaSource media)
     {
-        if (media == null || string.IsNullOrWhiteSpace(media.Uri))
+        if (media == null || string.IsNullOrWhiteSpace(media.Uri)
+            || RefusesLocalFile(media.Uri, false) || RefusesLocalFile(media.AudioUri, false))
             return;
         if (media.Delivery == BasisMediaDelivery.Live) liveness = BmLiveness.Live;
         else if (media.Delivery == BasisMediaDelivery.OnDemand) liveness = BmLiveness.Vod;
@@ -1483,7 +1528,7 @@ public partial class BasisMediaPlayer : MonoBehaviour, IBasisPcmSource
         }
         if (string.IsNullOrEmpty(relativePath))
             relativePath = $"Screenshots/basis_video_{DateTime.UtcNow:yyyyMMdd_HHmmss_fff}.png";
-        if (!BasisMediaPlayerSecurity.TrySandboxLogPath(relativePath, out string fullPath, out string reason))
+        if (!BasisMediaPlayerSecurity.TrySandboxScreenshotPath(relativePath, out string fullPath, out string reason))
         {
             onComplete?.Invoke(null, new UnauthorizedAccessException(reason));
             return;
@@ -1586,6 +1631,13 @@ public partial class BasisMediaPlayer : MonoBehaviour, IBasisPcmSource
                 BasisDebug.LogTag.Video);
             return;
         }
+        string engineAudio = null;
+        if (!BasisMediaUrlRouter.TryEngineAddress(sourceUrl, out string engineUrl)
+            || (!string.IsNullOrEmpty(sourceAudioUrl) && !BasisMediaUrlRouter.TryEngineAddress(sourceAudioUrl, out engineAudio)))
+        {
+            ReportLoadError(new NotSupportedException("this is not an address the media engine opens"));
+            return;
+        }
         ClearPendingUrlApproval();
         IsPushStream = sourceUrl != null && sourceUrl.StartsWith(BasisMediaNative.PushScheme, StringComparison.OrdinalIgnoreCase);
         audioUrl = sourceAudioUrl;
@@ -1643,7 +1695,7 @@ public partial class BasisMediaPlayer : MonoBehaviour, IBasisPcmSource
         if (!reopen) url = sourceUrl;
         ActiveStreamUrl = sourceUrl;
         ActiveAudioStreamUrl = audioUrl;
-        byte[] descriptor = Encoding.UTF8.GetBytes(BuildDescriptor(sourceUrl));
+        byte[] descriptor = Encoding.UTF8.GetBytes(BuildDescriptor(engineUrl, engineAudio));
         int rc = BasisMediaNative.bm_session_open(descriptor, (UIntPtr)descriptor.Length, out _handle);
         if (rc != 0)
         {
@@ -1713,7 +1765,7 @@ public partial class BasisMediaPlayer : MonoBehaviour, IBasisPcmSource
         json.Append('"');
     }
 
-    string BuildDescriptor(string sourceUrl)
+    string BuildDescriptor(string sourceUrl, string sourceAudioUrl)
     {
         var json = new StringBuilder(sourceUrl.Length + 96);
         json.Append("{\"url\":");
@@ -1727,10 +1779,10 @@ public partial class BasisMediaPlayer : MonoBehaviour, IBasisPcmSource
             json.Append('}');
             return json.ToString();
         }
-        if (!string.IsNullOrEmpty(audioUrl))
+        if (!string.IsNullOrEmpty(sourceAudioUrl))
         {
             json.Append(",\"audio_url\":");
-            AppendJsonString(json, audioUrl);
+            AppendJsonString(json, sourceAudioUrl);
         }
         if (allowLocalAddresses)
             json.Append(",\"allow_local_addresses\":true");
