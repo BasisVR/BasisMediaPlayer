@@ -32,4 +32,20 @@ public static class BasisMediaPlayerSecurity
         sandboxed = BasisMediaCapturePath.Resolve(requested, "BasisMediaPlayer.log", out reason);
         return sandboxed != null;
     }
+
+    /// <summary>The same for a screenshot, which is always a new .png file.</summary>
+    public static bool TrySandboxScreenshotPath(string requested, out string sandboxed, out string reason)
+    {
+        sandboxed = BasisMediaCapturePath.Resolve(requested, "basis_video.png", out reason);
+        if (sandboxed == null)
+        {
+            return false;
+        }
+        string stem = sandboxed.Substring(0, sandboxed.Length - ".png".Length);
+        for (int number = 2; System.IO.File.Exists(sandboxed); number++)
+        {
+            sandboxed = $"{stem} ({number}).png";
+        }
+        return true;
+    }
 }
