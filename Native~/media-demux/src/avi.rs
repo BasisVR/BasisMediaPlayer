@@ -708,6 +708,7 @@ fn video_codec(cc: [u8; 4]) -> Option<VideoCodec> {
         b"VP80" => Some(VideoCodec::Vp8),
         b"VP90" => Some(VideoCodec::Vp9),
         b"AV01" => Some(VideoCodec::Av1),
+        b"MJPG" => Some(VideoCodec::Mjpeg),
         _ => None,
     }
 }
@@ -739,6 +740,7 @@ fn sniff_key(codec: VideoCodec, head: &[u8]) -> bool {
         VideoCodec::Vp9 => vp9_key(head),
         // A temporal unit that opens with a sequence header.
         VideoCodec::Av1 => head.iter().take(4).any(|b| (b >> 3) & 0xF == 1),
+        VideoCodec::Mjpeg => true,
     }
 }
 
@@ -940,6 +942,7 @@ impl AviDemuxer {
             coded_height: height,
             display_width: width,
             display_height: height,
+            quarter_turns: 0,
             codec_private: Vec::new(),
         }
     }
@@ -1038,7 +1041,7 @@ impl AviDemuxer {
             let Some(codec) = codec else {
                 push_note(&mut self.refusals, || {
                     format!(
-                        "video codec '{}' is not supported (supported in AVI: H.264, H.265, VP8, VP9, AV1)",
+                        "video codec '{}' is not supported (supported in AVI: H.264, H.265, VP8, VP9, AV1, Motion JPEG)",
                         fourcc_text(compression)
                     )
                 });

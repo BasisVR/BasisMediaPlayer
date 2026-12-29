@@ -69,6 +69,8 @@ pub struct SharedTexturePresenter {
     keyed: IDXGIKeyedMutex,
     shared_handle: HANDLE,
     pass: gpu::ConvertPass,
+    /// What decoder slices need; NV12 bytes arrive turned.
+    turn: gpu::Turn,
     /// Set when the host renders with Direct3D 12 (`enable_d3d12_handoff`).
     d3d12: Option<crate::win_d3d12::Producer>,
 }
@@ -197,6 +199,7 @@ impl SharedTexturePresenter {
                 keyed,
                 shared_handle,
                 pass,
+                turn: gpu::Turn::default(),
                 d3d12: None,
             })
         }
@@ -239,6 +242,11 @@ impl SharedTexturePresenter {
         }
     }
 
+    /// How decoder slices are turned from here on.
+    pub fn set_turn(&mut self, turn: gpu::Turn) {
+        self.turn = turn;
+    }
+
     /// Convert and write one frame. Returns `false` if the consumer still owns
     /// the texture (frame dropped, never blocks the pipeline).
     pub fn present_nv12(&mut self, frame: &Nv12Frame) -> Result<bool, PresentError> {
@@ -259,7 +267,7 @@ impl SharedTexturePresenter {
         // the pipeline's cadence.
         self.pass
             .upload(&self.device, &self.context, frame_width, frame_height, nv12)?;
-        self.convert(color)
+        self.convert(color, gpu::Turn::default())
     }
 
     /// Present a decoder-owned NV12 texture-array slice (the DXVA path):
@@ -289,17 +297,17 @@ impl SharedTexturePresenter {
         if !uploaded {
             return Ok(false);
         }
-        self.convert(color)
+        self.convert(color, self.turn)
     }
 
-    fn convert(&mut self, color: ColorInfo) -> Result<bool, PresentError> {
+    fn convert(&mut self, color: ColorInfo, turn: gpu::Turn) -> Result<bool, PresentError> {
         if self.d3d12.is_some() {
-            return self.convert_d3d12(color);
+            return self.convert_d3d12(color, turn);
         }
         match acquire_sync(&self.keyed, 0, 4)? {
             Acquire::TimedOut => Ok(false),
             Acquire::Acquired => {
-                self.pass.draw(&self.context, color);
+                self.pass.draw(&self.context, color, turn);
                 // SAFETY: Flush and ReleaseSync on live owned interfaces;
                 // the mutex is held from the acquire above.
                 unsafe {
@@ -314,7 +322,7 @@ impl SharedTexturePresenter {
     /// The Direct3D 12 path: nothing takes key 1 on this texture, so the
     /// producer releases the key it acquired, and the frame leaves through
     /// a shared slot instead.
-    fn convert_d3d12(&mut self, color: ColorInfo) -> Result<bool, PresentError> {
+    fn convert_d3d12(&mut self, color: ColorInfo, turn: gpu::Turn) -> Result<bool, PresentError> {
         let Some(producer) = self.d3d12.as_mut() else {
             return Ok(false);
         };
@@ -328,7 +336,7 @@ impl SharedTexturePresenter {
                 return other.map(|_| false);
             }
         }
-        self.pass.draw(&self.context, color);
+        self.pass.draw(&self.context, color, turn);
         let published = producer.publish(slot, &self._texture);
         // SAFETY: Flush and ReleaseSync on live owned interfaces; the
         // mutex is held from the acquire above.

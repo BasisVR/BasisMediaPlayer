@@ -357,6 +357,38 @@
     {
       "key": "mediaPlaylist.unavailable",
       "value": "共有が終了しました"
+    },
+    {
+      "key": "mediaPlayer.issue.container",
+      "value": "この種類のファイルは再生できません。MP4 か WebM なら再生できます。"
+    },
+    {
+      "key": "mediaPlayer.issue.decoderLeftOut",
+      "value": "映像なし: インストール済みの FFmpeg は {0} を再生できません。システムの完全版 ffmpeg パッケージを入れてください（Fedora: libavcodec-freeworld）。"
+    },
+    {
+      "key": "mediaPlayer.issue.failed",
+      "value": "このファイルは再生できません。"
+    },
+    {
+      "key": "mediaPlayer.issue.libraryMissing",
+      "value": "映像なし: 動画には FFmpeg が必要です。ffmpeg パッケージを入れて Basis を再起動してください。"
+    },
+    {
+      "key": "mediaPlayer.issue.picture",
+      "value": "映像なし: この動画形式はここでは再生できません。{0}"
+    },
+    {
+      "key": "mediaPlayer.issue.sound",
+      "value": "音声なし: この音声形式はここでは再生できません。{0}"
+    },
+    {
+      "key": "mediaPlayer.issue.tooLarge",
+      "value": "映像なし: この動画は 4096 x 2304 を超えています。"
+    },
+    {
+      "key": "mediaPlayer.issue.tooSlow",
+      "value": "この端末ではこの動画の処理が間に合いません。映像が飛びます。"
     }
   ]
 }

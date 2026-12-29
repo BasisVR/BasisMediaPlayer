@@ -10,6 +10,8 @@ mod alac;
 #[cfg(not(target_os = "android"))]
 mod av1;
 mod flac;
+#[cfg(not(target_os = "android"))]
+mod mjpeg;
 mod opus;
 mod pcm;
 mod vorbis;
@@ -19,5 +21,7 @@ pub use self::opus::{OpusDecoder, OpusHead};
 #[cfg(not(target_os = "android"))]
 pub use av1::SwAv1Decoder;
 pub use flac::FlacDecoder;
+#[cfg(not(target_os = "android"))]
+pub use mjpeg::SwMjpegDecoder;
 pub use pcm::PcmDecoder;
 pub use vorbis::{VorbisDecoder, split_xiph_headers};

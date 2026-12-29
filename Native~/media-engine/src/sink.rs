@@ -69,6 +69,11 @@ impl VideoSink {
             presenter.shared_handle(),
             std::sync::atomic::Ordering::Release,
         );
+        presenter.set_turn(media_present::Turn {
+            quarters: px.quarter_turns.load(std::sync::atomic::Ordering::Relaxed),
+            width: px.shared.width.load(std::sync::atomic::Ordering::Relaxed),
+            height: px.shared.height.load(std::sync::atomic::Ordering::Relaxed),
+        });
         *px.presenter.lock().expect("presenter lock") = Some(presenter);
         self.configured = true;
         Ok(())

@@ -357,6 +357,38 @@
     {
       "key": "mediaPlaylist.unavailable",
       "value": "আর শেয়ার করা নেই"
+    },
+    {
+      "key": "mediaPlayer.issue.container",
+      "value": "এই ধরনের ফাইল চালানো যায় না। MP4 বা WebM চলে।"
+    },
+    {
+      "key": "mediaPlayer.issue.decoderLeftOut",
+      "value": "ছবি নেই: ইনস্টল করা FFmpeg {0} চালাতে পারে না। আপনার সিস্টেমের সম্পূর্ণ ffmpeg প্যাকেজ ইনস্টল করুন (Fedora: libavcodec-freeworld)।"
+    },
+    {
+      "key": "mediaPlayer.issue.failed",
+      "value": "এই ফাইল চালানো যায় না।"
+    },
+    {
+      "key": "mediaPlayer.issue.libraryMissing",
+      "value": "ছবি নেই: ভিডিওর জন্য FFmpeg প্রয়োজন। ffmpeg প্যাকেজ ইনস্টল করে Basis আবার চালু করুন।"
+    },
+    {
+      "key": "mediaPlayer.issue.picture",
+      "value": "ছবি নেই: এই ভিডিও ফরম্যাট এখানে চালানো যায় না। {0}"
+    },
+    {
+      "key": "mediaPlayer.issue.sound",
+      "value": "শব্দ নেই: এই অডিও ফরম্যাট এখানে চালানো যায় না। {0}"
+    },
+    {
+      "key": "mediaPlayer.issue.tooLarge",
+      "value": "ছবি নেই: এই ভিডিও 4096 x 2304 এর চেয়ে বড়।"
+    },
+    {
+      "key": "mediaPlayer.issue.tooSlow",
+      "value": "এই ডিভাইস এই ভিডিওর জন্য খুব ধীর। কিছু ছবি বাদ পড়ছে।"
     }
   ]
 }

@@ -65,6 +65,8 @@ const PICTURE_WAIT: MediaTime = MediaTime::from_secs(5);
 /// the Bank to both tracks and audio starves. ExoPlayer discards source
 /// video to the next keyframe at the same figure.
 const LATE_VIDEO_SKIP: MediaTime = MediaTime::from_millis(500);
+/// The same for a codec whose pictures all stand alone.
+const LATE_PICTURE_SKIP: MediaTime = MediaTime::from_millis(50);
 /// Decoded frames in a row, each too late to show and later than the one
 /// before, that mark a decoder losing ground. See [`FallingBehind`].
 const LATE_FRAMES_BEFORE_SKIP: u32 = 5;
@@ -554,6 +556,9 @@ pub struct PipelineShared {
     /// Decode-route preference from the descriptor, read by the video
     /// thread's route resolution.
     pub decode_preference: crate::DecodePreference,
+    /// Quarter turns clockwise the frames still in the decoder's format
+    /// need; NV12 frames are turned before they are published.
+    pub quarter_turns: std::sync::atomic::AtomicU32,
     /// The generation that has presented a frame, or [`NO_GENERATION`].
     /// Read only by the A/V offset's gate. Holding the generation means a
     /// write from a retired timeline cannot be mistaken for the current
@@ -618,6 +623,11 @@ pub struct PipelineShared {
     /// push waits for the two counts to meet.
     pub seek_fed: std::sync::atomic::AtomicU64,
     pub seek_taken: std::sync::atomic::AtomicU64,
+    /// Video formats the video thread has taken off its channel. A format
+    /// travels through the Bank, the span ahead of a floor does not: a seek
+    /// asked for as the session opens would otherwise reach the thread
+    /// before it has a decoder, and lose the keyframe it lands on.
+    pub video_formats_taken: std::sync::atomic::AtomicU64,
     /// Caption cues scanned from the video AUs' SEI on the demux thread,
     /// surfaced on arrival with their due PTS. Captions bypass the Bank's
     /// release schedule so the consumer gets the full pre-roll.
@@ -1342,6 +1352,7 @@ pub fn run_demux_leg(
     let mut floor: Option<MediaTime> = None;
     let mut video_track: Option<media_demux::TrackId> = None;
     let mut frame_step = FrameStep::default();
+    let mut video_formats = 0u64;
     // The kinds this leg has announced, and whether it has announced all it
     // will: a track the demuxer names is announced before its first access
     // unit, except where a transport stream holds its format back until the
@@ -1655,6 +1666,7 @@ pub fn run_demux_leg(
                                 // so it learns the id a split leg gives them.
                                 StreamEvent::Format(track, Format::Video { .. }) => {
                                     video_track = Some(*track);
+                                    video_formats += 1;
                                     frame_step.new_format();
                                     announced_video = true;
                                     px.playable.announced(TrackKind::Video);
@@ -1774,6 +1786,13 @@ pub fn run_demux_leg(
             }
             if Some(au.track) == video_track {
                 if au.dts < at {
+                    if px.video_formats_taken.load(Ordering::Relaxed) < video_formats
+                        && px.state() != State::Error as u32
+                    {
+                        pending = Some(event);
+                        std::thread::park_timeout(SEEK_FEED_WAIT);
+                        continue;
+                    }
                     let StreamEvent::Au(au) = event else {
                         unreachable!("matched an access unit above")
                     };
@@ -2201,6 +2220,41 @@ fn reroute_hw_fallback(
     }
 }
 
+/// The turn the container states, for a frame in memory; a frame still on
+/// the GPU is turned where it is converted.
+fn turn_frame(px: &PipelineShared, frame: VideoFrame) -> VideoFrame {
+    let quarters = px.quarter_turns.load(Ordering::Relaxed) as u8;
+    match frame {
+        VideoFrame::Nv12(nv12) if quarters != 0 => {
+            let (w, h) = (
+                px.shared.width.load(Ordering::Relaxed),
+                px.shared.height.load(Ordering::Relaxed),
+            );
+            let (w, h) = if quarters % 2 == 1 { (h, w) } else { (w, h) };
+            VideoFrame::Nv12(crate::rotate::turned(nv12, w, h, quarters))
+        }
+        other => other,
+    }
+}
+
+/// A stream the decoder took but cannot decode (10-bit or 4:4:4 where only
+/// 8-bit 4:2:0 is offered) fails before its first frame: the picture is
+/// refused and the sound plays on. After a frame has been decoded an error
+/// ends the session.
+fn refuse_undecoded(
+    px: &PipelineShared,
+    current_coded: Option<(media_demux::VideoCodec, u32, u32)>,
+    error: &media_decode::DecodeError,
+) -> bool {
+    if px.shared.frames_decoded.load(Ordering::Relaxed) != 0 {
+        return false;
+    }
+    px.video_active.store(false, Ordering::Relaxed);
+    let codec = current_coded.map_or(String::new(), |(codec, _, _)| format!("{codec:?} "));
+    px.refuse(TrackKind::Video, format!("{codec}video refused: {error}"));
+    true
+}
+
 fn convert_ahead(px: &PipelineShared, frame: &VideoFrame, behind: Option<MediaTime>) {
     let VideoFrame::Nv12(nv12) = frame else {
         return;
@@ -2292,6 +2346,7 @@ pub fn run_video(px: &Arc<PipelineShared>, rx: &Receiver<MediaMsg>) {
         if !flush_pending && pending_frame.is_none() && decoder.is_some() {
             match decoder.as_mut().expect("decoder checked").try_output() {
                 Ok(Some(frame)) => {
+                    let frame = turn_frame(px, frame);
                     if let Some(frame) = before_end(px, frame).and_then(|f| unseen.filter(px, f)) {
                         px.shared.frames_decoded.fetch_add(1, Ordering::Relaxed);
                         let pts = MediaTime::from_micros(frame.pts_us());
@@ -2337,6 +2392,10 @@ pub fn run_video(px: &Arc<PipelineShared>, rx: &Receiver<MediaMsg>) {
                         if draining && let Some(rerouted) = decoder.as_mut() {
                             let _ = rerouted.begin_drain();
                         }
+                    } else if refuse_undecoded(px, current_coded, &e) {
+                        decoder = None;
+                        draining = false;
+                        rejoin_pending = false;
                     } else {
                         px.fail(EngineError::decode(e));
                         return;
@@ -2474,6 +2533,10 @@ pub fn run_video(px: &Arc<PipelineShared>, rx: &Receiver<MediaMsg>) {
                         if decoder.is_some() {
                             pending_au = Some(au);
                         }
+                    } else if refuse_undecoded(px, current_coded, &e) {
+                        decoder = None;
+                        draining = false;
+                        rejoin_pending = false;
                     } else {
                         px.fail(EngineError::decode(e));
                         return;
@@ -2494,8 +2557,16 @@ pub fn run_video(px: &Arc<PipelineShared>, rx: &Receiver<MediaMsg>) {
                 coded_height,
                 display_width,
                 display_height,
+                quarter_turns,
                 codec_private,
             })) => {
+                px.video_formats_taken.fetch_add(1, Ordering::Relaxed);
+                // The platform image path (Android) shows frames as coded.
+                let quarter_turns = if cfg!(target_os = "android") {
+                    0
+                } else {
+                    quarter_turns
+                };
                 // A re-announce with unchanged geometry (a reconnect on the
                 // same rendition) keeps the decoder and the shared texture:
                 // the managed side holds the texture handle and must not
@@ -2539,19 +2610,34 @@ pub fn run_video(px: &Arc<PipelineShared>, rx: &Receiver<MediaMsg>) {
                         // no audio either, the session fails.
                         px.video_active.store(false, Ordering::Relaxed);
                         decoder = None;
-                        px.refuse(TrackKind::Video, e.0);
+                        px.refuse(
+                            TrackKind::Video,
+                            format!("{codec:?} video refused: {}", e.0),
+                        );
                         continue;
                     }
                 }
-                px.shared.width.store(display_width, Ordering::Relaxed);
-                px.shared.height.store(display_height, Ordering::Relaxed);
+                let (shown_width, shown_height) = match quarter_turns {
+                    0 => (display_width, display_height),
+                    2 => (display_width & !1, display_height & !1),
+                    _ => (display_height & !1, display_width & !1),
+                };
+                px.quarter_turns
+                    .store(u32::from(quarter_turns), Ordering::Relaxed);
+                px.shared.width.store(shown_width, Ordering::Relaxed);
+                px.shared.height.store(shown_height, Ordering::Relaxed);
+                let (target_width, target_height) = if quarter_turns % 2 == 1 {
+                    (coded_height, coded_width)
+                } else {
+                    (coded_width, coded_height)
+                };
                 // The output target carries the coded size; the consumer
                 // crops to display size when it samples.
                 // SAFETY: `decode_device` is the hardware route's own
                 // device pointer. The decoder that owns it was moved into
                 // `decoder` above, which outlives this call.
                 let configured =
-                    unsafe { sink.configure(px, coded_width, coded_height, decode_device) };
+                    unsafe { sink.configure(px, target_width, target_height, decode_device) };
                 if let Err(e) = configured {
                     px.fail(EngineError::present(e));
                     return;
@@ -2570,6 +2656,22 @@ pub fn run_video(px: &Arc<PipelineShared>, rx: &Receiver<MediaMsg>) {
                     .stage(Stage::Decode)
                     .in_count
                     .fetch_add(1, Ordering::Relaxed);
+                // Every Motion JPEG picture is a key one: waiting for the next
+                // key would never skip, so the late ones go one by one.
+                if matches!(current_coded, Some((media_demux::VideoCodec::Mjpeg, _, _)))
+                    && let Some(behind) = behind_the_clock(px, generation, au.pts)
+                    && behind > LATE_PICTURE_SKIP
+                {
+                    falling_behind.clear();
+                    if behind > LATE_VIDEO_SKIP {
+                        report_late_video(px, &mut late_reported, behind);
+                    }
+                    px.diag
+                        .stage(Stage::Decode)
+                        .drops
+                        .fetch_add(1, Ordering::Relaxed);
+                    continue;
+                }
                 if au.key {
                     rejoin_pending = skipping_late;
                     skipping_late = false;
@@ -2638,6 +2740,7 @@ pub fn run_video(px: &Arc<PipelineShared>, rx: &Receiver<MediaMsg>) {
         if !flush_pending && draining && pending_frame.is_none() && decoder.is_some() {
             match decoder.as_mut().expect("decoder checked").try_output() {
                 Ok(Some(frame)) => {
+                    let frame = turn_frame(px, frame);
                     if let Some(frame) = before_end(px, frame).and_then(|f| unseen.filter(px, f)) {
                         px.shared.frames_decoded.fetch_add(1, Ordering::Relaxed);
                         pending_frame = Some(frame);
@@ -2669,6 +2772,10 @@ pub fn run_video(px: &Arc<PipelineShared>, rx: &Receiver<MediaMsg>) {
                                 eos_after_drain = true;
                             }
                         }
+                    } else if refuse_undecoded(px, current_coded, &e) {
+                        decoder = None;
+                        draining = false;
+                        rejoin_pending = false;
                     } else {
                         px.fail(EngineError::decode(e));
                         return;
@@ -4173,6 +4280,7 @@ mod tests {
             coded_height: 64,
             display_width: 64,
             display_height: 64,
+            quarter_turns: 0,
             codec_private: Vec::new(),
         };
         let audio = Format::Audio {
@@ -4351,5 +4459,142 @@ mod sound_ahead_of_the_picture_tests {
             drop(release);
             session.close();
         }
+    }
+}
+
+#[cfg(test)]
+mod seek_while_opening_tests {
+    use super::*;
+    use media_demux::{ByteSource, DemuxError, SourceError, TrackId, VideoCodec};
+    use std::sync::mpsc::sync_channel;
+
+    const VIDEO: TrackId = TrackId(1);
+
+    /// A source that never answers, so the session under test stays opening.
+    struct Silent(Arc<std::sync::atomic::AtomicBool>);
+
+    impl Silent {
+        fn wait(&self) {
+            while !self.0.load(Ordering::Relaxed) {
+                std::thread::sleep(Duration::from_millis(5));
+            }
+        }
+    }
+
+    impl ByteSource for Silent {
+        fn size(&mut self) -> Result<Option<u64>, SourceError> {
+            self.wait();
+            Ok(Some(0))
+        }
+
+        fn read_at(&mut self, _: u64, _: &mut [u8]) -> Result<usize, SourceError> {
+            self.wait();
+            Ok(0)
+        }
+    }
+
+    /// One keyframe at zero, thirty pictures a second, the format first.
+    struct OneKeyframe {
+        format_sent: bool,
+        next: i64,
+        generation: Generation,
+    }
+
+    impl Demuxer for OneKeyframe {
+        fn next_event(&mut self) -> Result<StreamEvent, DemuxError> {
+            if !self.format_sent {
+                self.format_sent = true;
+                return Ok(StreamEvent::Format(
+                    VIDEO,
+                    Format::Video {
+                        codec: VideoCodec::H264,
+                        coded_width: 64,
+                        coded_height: 64,
+                        display_width: 64,
+                        display_height: 64,
+                        quarter_turns: 0,
+                        codec_private: Vec::new(),
+                    },
+                ));
+            }
+            let pts = MediaTime::from_micros(self.next * 1_000_000 / 30);
+            let key = self.next == 0;
+            self.next += 1;
+            Ok(StreamEvent::Au(Au {
+                track: VIDEO,
+                data: vec![0; 8],
+                pts,
+                dts: pts,
+                key,
+                generation: self.generation,
+            }))
+        }
+
+        fn seek(&mut self, _: MediaTime, generation: Generation) -> Result<MediaTime, DemuxError> {
+            self.generation = generation;
+            self.next = 0;
+            Ok(MediaTime::ZERO)
+        }
+
+        fn duration(&self) -> Option<MediaTime> {
+            Some(MediaTime::from_secs(2))
+        }
+
+        fn video_track(&self) -> Option<TrackId> {
+            Some(VIDEO)
+        }
+
+        fn audio_track(&self) -> Option<TrackId> {
+            None
+        }
+    }
+
+    /// The span ahead of a seek's target skips the Bank and the format does
+    /// not, so the span waits until the decoder's thread has the format.
+    /// Sent first, the keyframe found no decoder, nothing after it decoded
+    /// and the session buffered for good.
+    #[test]
+    fn the_span_ahead_of_a_seek_waits_for_the_video_format() {
+        let answer = Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let mut session = crate::Session::open_with_source(
+            crate::OpenRequest::new("silent".to_owned()),
+            Box::new(Silent(Arc::clone(&answer))),
+        );
+        let px = Arc::clone(session.pipeline());
+        px.commands
+            .lock()
+            .expect("commands lock")
+            .push(Command::Seek(MediaTime::from_millis(500)));
+        px.seeks_pending.store(1, Ordering::Relaxed);
+        let (video_tx, video_rx) = sync_channel(64);
+        let (audio_tx, _audio_rx) = sync_channel(64);
+        let demux_px = Arc::clone(&px);
+        let demux = std::thread::spawn(move || {
+            let source = Box::new(OneKeyframe {
+                format_sent: false,
+                next: 0,
+                generation: Generation(0),
+            });
+            run_demux_leg(&demux_px, source, &video_tx, &audio_tx, None, Leg::Single);
+        });
+
+        let flush = video_rx.recv_timeout(Duration::from_secs(5));
+        let early = video_rx.recv_timeout(Duration::from_millis(200));
+        px.video_formats_taken.fetch_add(1, Ordering::Relaxed);
+        let first = video_rx.recv_timeout(Duration::from_secs(5));
+        px.shared.stop.store(true, Ordering::Relaxed);
+        demux.join().expect("demux thread");
+        answer.store(true, Ordering::Relaxed);
+        session.close();
+
+        assert!(matches!(flush, Ok(MediaMsg::Flush { .. })), "no flush");
+        assert!(
+            early.is_err(),
+            "a picture went to the decoder ahead of its format"
+        );
+        assert!(
+            matches!(&first, Ok(MediaMsg::Au(au)) if au.key && au.pts == MediaTime::ZERO),
+            "the span does not start at its keyframe"
+        );
     }
 }

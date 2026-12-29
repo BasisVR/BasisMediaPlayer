@@ -37,6 +37,8 @@ mod win_d3d12;
 #[cfg(windows)]
 pub mod win_unity;
 #[cfg(windows)]
+pub use gpu::Turn;
+#[cfg(windows)]
 pub use win::{SharedTextureConsumer, SharedTexturePresenter, TestConsumerTarget};
 #[cfg(windows)]
 pub use win_d3d12::{

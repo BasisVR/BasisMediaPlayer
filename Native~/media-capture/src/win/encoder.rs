@@ -1,6 +1,8 @@
 use std::mem::ManuallyDrop;
+use std::sync::mpsc;
+use std::time::Duration;
 
-use windows::Win32::Foundation::LUID;
+use windows::Win32::Foundation::{E_NOTIMPL, LUID};
 use windows::Win32::Graphics::Direct3D11::{
     D3D11_CPU_ACCESS_READ, D3D11_MAP_READ, D3D11_MAPPED_SUBRESOURCE, D3D11_TEXTURE2D_DESC,
     D3D11_USAGE_STAGING, ID3D11Device, ID3D11DeviceContext, ID3D11Texture2D,
@@ -10,26 +12,27 @@ use windows::Win32::Media::MediaFoundation::{
     CLSID_MSH264EncoderMFT, CODECAPI_AVEncCommonMeanBitRate, CODECAPI_AVEncCommonRateControlMode,
     CODECAPI_AVEncMPVDefaultBPictureCount, CODECAPI_AVEncMPVGOPSize,
     CODECAPI_AVEncVideoForceKeyFrame, CODECAPI_AVLowLatencyMode, ICodecAPI, IMF2DBuffer,
-    IMFActivate, IMFDXGIDeviceManager, IMFMediaEventGenerator, IMFMediaType, IMFSample,
+    IMFActivate, IMFAsyncCallback, IMFAsyncCallback_Impl, IMFAsyncResult, IMFDXGIDeviceManager,
+    IMFMediaEventGenerator, IMFMediaType, IMFRealTimeClientEx, IMFSample, IMFShutdown,
     IMFTransform, METransformHaveOutput, METransformNeedInput, MF_E_NO_EVENTS_AVAILABLE,
     MF_E_NOTACCEPTING, MF_E_TRANSFORM_NEED_MORE_INPUT, MF_E_TRANSFORM_STREAM_CHANGE,
     MF_EVENT_FLAG_NO_WAIT, MF_LOW_LATENCY, MF_MT_AVG_BITRATE, MF_MT_FRAME_RATE, MF_MT_FRAME_SIZE,
     MF_MT_INTERLACE_MODE, MF_MT_MAJOR_TYPE, MF_MT_MPEG_SEQUENCE_HEADER, MF_MT_MPEG2_PROFILE,
     MF_MT_PIXEL_ASPECT_RATIO, MF_MT_SUBTYPE, MF_MT_VIDEO_NOMINAL_RANGE, MF_MT_YUV_MATRIX,
-    MF_TRANSFORM_ASYNC, MF_TRANSFORM_ASYNC_UNLOCK, MFCreateDXGIDeviceManager,
+    MF_TRANSFORM_ASYNC, MF_TRANSFORM_ASYNC_UNLOCK, MFAllocateWorkQueue, MFCreateDXGIDeviceManager,
     MFCreateDXGISurfaceBuffer, MFCreateMediaType, MFCreateMemoryBuffer, MFCreateSample,
-    MFMediaType_Video, MFNominalRange_16_235, MFSampleExtension_CleanPoint,
+    MFMediaType_Video, MFNominalRange_16_235, MFPutWorkItem, MFSampleExtension_CleanPoint,
     MFT_CATEGORY_VIDEO_ENCODER, MFT_ENUM_ADAPTER_LUID, MFT_ENUM_FLAG_HARDWARE,
     MFT_ENUM_FLAG_SORTANDFILTER, MFT_FRIENDLY_NAME_Attribute, MFT_MESSAGE_NOTIFY_BEGIN_STREAMING,
     MFT_MESSAGE_NOTIFY_END_OF_STREAM, MFT_MESSAGE_NOTIFY_START_OF_STREAM,
     MFT_MESSAGE_SET_D3D_MANAGER, MFT_OUTPUT_DATA_BUFFER, MFT_OUTPUT_STREAM_PROVIDES_SAMPLES,
-    MFT_REGISTER_TYPE_INFO, MFTEnumEx, MFVideoFormat_H264, MFVideoFormat_NV12,
+    MFT_REGISTER_TYPE_INFO, MFTEnumEx, MFUnlockWorkQueue, MFVideoFormat_H264, MFVideoFormat_NV12,
     MFVideoInterlace_Progressive, MFVideoTransferMatrix_BT709, eAVEncCommonRateControlMode_CBR,
     eAVEncH264VProfile_High, eAVEncH264VProfile_Main,
 };
 use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance, CoTaskMemFree};
 use windows::Win32::System::Variant::VARIANT;
-use windows::core::{Interface, PWSTR};
+use windows::core::{Interface, PWSTR, Ref, implement};
 
 use super::{hr, ok};
 use crate::{
@@ -61,6 +64,53 @@ pub(crate) struct Encoder {
     seq_header: Vec<u8>,
     bitrate_kbps: u32,
     in_flight: u32,
+    queue: Option<WorkQueue>,
+}
+
+/// One thread for the work a hardware encoder does by itself, so that its end
+/// can be waited for.
+struct WorkQueue(u32);
+
+#[implement(IMFAsyncCallback)]
+struct Reached(mpsc::Sender<()>);
+
+impl IMFAsyncCallback_Impl for Reached_Impl {
+    fn GetParameters(&self, _flags: *mut u32, _queue: *mut u32) -> windows::core::Result<()> {
+        Err(E_NOTIMPL.into())
+    }
+
+    fn Invoke(&self, _result: Ref<'_, IMFAsyncResult>) -> windows::core::Result<()> {
+        let _ = self.0.send(());
+        Ok(())
+    }
+}
+
+impl WorkQueue {
+    fn give_to(mft: &IMFTransform) -> Option<Self> {
+        let client: IMFRealTimeClientEx = mft.cast().ok()?;
+        // SAFETY: the queue is owned by the value returned here.
+        unsafe {
+            let queue = Self(MFAllocateWorkQueue().ok()?);
+            client.SetWorkQueueEx(queue.0, 0).ok()?;
+            Some(queue)
+        }
+    }
+
+    /// Waits for everything queued before. False when that did not end in time.
+    fn finish(self) -> bool {
+        let (reached, wait) = mpsc::channel();
+        let callback: IMFAsyncCallback = Reached(reached).into();
+        // SAFETY: the callback is referenced by the queue until it ran.
+        unsafe { MFPutWorkItem(self.0, &callback, None) }.is_ok()
+            && wait.recv_timeout(Duration::from_secs(5)).is_ok()
+    }
+}
+
+impl Drop for WorkQueue {
+    fn drop(&mut self) {
+        // SAFETY: releases the queue allocated in give_to.
+        let _ = unsafe { MFUnlockWorkQueue(self.0) };
+    }
 }
 
 fn adapter_luid(device: &ID3D11Device) -> Option<LUID> {
@@ -291,6 +341,7 @@ impl Encoder {
                 )?;
             }
             let _ = attributes.SetUINT32(&MF_LOW_LATENCY, 1);
+            let queue = is_async.then(|| WorkQueue::give_to(&mft)).flatten();
             let mut manager = None;
             if hardware {
                 let mut token = 0u32;
@@ -432,6 +483,7 @@ impl Encoder {
                 seq_header,
                 bitrate_kbps: s.bitrate_kbps,
                 in_flight: 0,
+                queue,
             })
         }
     }
@@ -655,10 +707,93 @@ impl Encoder {
 
 impl Drop for Encoder {
     fn drop(&mut self) {
-        // SAFETY: end-of-stream notification on the owned MFT before release.
+        // SAFETY: end-of-stream and stop on the owned MFT before release.
         unsafe {
             let _ = self.mft.ProcessMessage(MFT_MESSAGE_NOTIFY_END_OF_STREAM, 0);
+            if self.events.is_some() {
+                if let Ok(shutdown) = self.mft.cast::<IMFShutdown>() {
+                    let _ = shutdown.Shutdown();
+                }
+                // Its own thread may still be inside, and freeing the encoder
+                // under it ends the process. One that cannot be waited for
+                // keeps a last reference.
+                if !self.queue.take().is_some_and(WorkQueue::finish) {
+                    std::mem::forget(self.mft.clone());
+                    return;
+                }
+            }
             let _ = self.mft.ProcessMessage(MFT_MESSAGE_SET_D3D_MANAGER, 0);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use windows::Win32::Graphics::Direct3D11::{D3D11_BIND_RENDER_TARGET, D3D11_USAGE_DEFAULT};
+    use windows::Win32::Graphics::Dxgi::Common::{DXGI_FORMAT_NV12, DXGI_SAMPLE_DESC};
+
+    /// A share may stop at any moment, with pictures still inside the
+    /// encoder and a thread of the driver working on them.
+    #[test]
+    #[ignore = "needs a graphics card with an H.264 encoder"]
+    fn a_hardware_encoder_may_be_dropped_with_pictures_inside() {
+        let workers: Vec<_> = (0..4)
+            .map(|_| {
+                std::thread::spawn(|| {
+                    super::super::start_media();
+                    for _ in 0..25 {
+                        start_and_drop();
+                    }
+                })
+            })
+            .collect();
+        for worker in workers {
+            worker.join().unwrap();
+        }
+    }
+
+    fn start_and_drop() {
+        let (device, context) = super::super::video::create_device().unwrap();
+        let settings = Settings {
+            width: 640,
+            height: 360,
+            fps: 30,
+            bitrate_kbps: 4000,
+            gop_frames: 60,
+        };
+        let mut encoder =
+            Encoder::create(&device, &settings, EncoderPreference::HardwareOnly).unwrap();
+        let desc = D3D11_TEXTURE2D_DESC {
+            Width: settings.width,
+            Height: settings.height,
+            MipLevels: 1,
+            ArraySize: 1,
+            Format: DXGI_FORMAT_NV12,
+            SampleDesc: DXGI_SAMPLE_DESC {
+                Count: 1,
+                Quality: 0,
+            },
+            Usage: D3D11_USAGE_DEFAULT,
+            BindFlags: D3D11_BIND_RENDER_TARGET.0 as u32,
+            CPUAccessFlags: 0,
+            MiscFlags: 0,
+        };
+        let mut texture = None;
+        // SAFETY: creates one texture on a live device.
+        unsafe { device.CreateTexture2D(&desc, None, Some(&mut texture)) }.unwrap();
+        let texture = texture.unwrap();
+        let mut out = Vec::new();
+        let mut sent = 0;
+        while sent < 6 {
+            if encoder
+                .encode(&context, &texture, sent * 33_333, false, &mut out)
+                .unwrap()
+            {
+                sent += 1;
+            } else {
+                std::thread::sleep(std::time::Duration::from_millis(1));
+            }
         }
     }
 }

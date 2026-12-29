@@ -154,7 +154,7 @@ public static partial class BasisMediaSessionGovernor
     }
 
     static Vector3 sortListener;
-    static readonly System.Comparison<Entry> CompareForSlotAtListener = (a, b) => CompareForSlot(a, b, sortListener);
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] static readonly System.Comparison<Entry> CompareForSlotAtListener = (a, b) => CompareForSlot(a, b, sortListener);
     static void Evaluate()
     {
         int cap = MaxActive;

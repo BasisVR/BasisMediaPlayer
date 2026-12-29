@@ -224,7 +224,8 @@ public sealed class BasisVideoMaterialOutput : MonoBehaviour
         if (material == null) return;
         if (!material.HasProperty(target.PropertyId)) return;
 
-        material.SetTexture(target.PropertyId, texture);
+        // Without a picture the texture from before goes back: an empty slot shows white.
+        material.SetTexture(target.PropertyId, texture != null ? texture : target.OriginalTexture);
 
         bool isLiveVideo = texture != null && texture != PlaceholderTexture;
         if (!isLiveVideo)

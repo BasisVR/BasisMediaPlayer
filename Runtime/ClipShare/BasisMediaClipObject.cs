@@ -194,6 +194,7 @@ public sealed partial class BasisMediaClipObject : MonoBehaviour
         pickup.RigidRef = body;
         pickup.GenerateColliderMesh = false;
         pickup.enableScaleWithGesture = true;
+        pickup.SeatByTriggerColliders = true;
         pickup.minScalePercent = BasisMediaClipProtocol.MinScale * 100f;
         pickup.maxScalePercent = BasisMediaClipProtocol.MaxScale * 100f;
         pickup.OnInteractStartEvent.AddListener(clip.OnGrabbed);
@@ -202,6 +203,8 @@ public sealed partial class BasisMediaClipObject : MonoBehaviour
         clip.ApplyAspect(audioOnly ? AudioWidthMeters / AudioHeightMeters : DefaultAspect);
         player.OnFirstFrameReady += clip.OnFirstFrame;
         player.OnReady += clip.OnFirstFrame;
+        player.OnIssueChanged += clip.RefreshIssue;
+        player.OnError += clip.OnPlayerError;
 
         root.SetActive(true);
         clip.RefreshLabel();
@@ -316,6 +319,8 @@ public sealed partial class BasisMediaClipObject : MonoBehaviour
         {
             Player.OnFirstFrameReady -= OnFirstFrame;
             Player.OnReady -= OnFirstFrame;
+            Player.OnIssueChanged -= RefreshIssue;
+            Player.OnError -= OnPlayerError;
         }
         if (screenMaterial != null) Destroy(screenMaterial);
         if (backMaterial != null) Destroy(backMaterial);
@@ -327,7 +332,69 @@ public sealed partial class BasisMediaClipObject : MonoBehaviour
         Vector2Int size = Player.VideoSize;
         if (!IsAudio && size.x > 0 && size.y > 0) ApplyAspect((float)size.x / size.y);
         SetStatus(string.Empty);
+        RefreshIssue();
     }
+
+    private void OnPlayerError(Exception exception) => RefreshIssue();
+
+    private void RefreshIssue()
+    {
+        if (Player == null)
+        {
+            return;
+        }
+        string text = Player.IssueText();
+        if (text.Length == 0 && Player.State == BmState.Error)
+        {
+            text = BasisLocalization.Get("mediaPlayer.issue.failed");
+        }
+        SetStatus(text);
+        bool shown = text.Length > 0 && !IsAudio && !HiddenLocally;
+        if (shown && notice == null)
+        {
+            HookLanguage();
+            noticeRect = BasisWorldPanelKit.CreateCanvas("Notice", transform, new Vector2(NoticePixelsWide, NoticePixelsHigh), out notice);
+            BasisWorldPanelKit.CreateWindow(noticeRect);
+            noticeLabel = BasisWorldPanelKit.CreateLabel(noticeRect, Vector2.zero, new Vector2(NoticePixelsWide - 40f, NoticePixelsHigh - 20f), BasisWorldPanelKit.StyleHeader, TextAlignmentOptions.Center);
+            noticeLabel.textWrappingMode = TextWrappingModes.Normal;
+        }
+        if (notice == null)
+        {
+            return;
+        }
+        if (shown && noticeLabel.text != text)
+        {
+            noticeUntil = Player.Issue is BasisMediaIssueKind.TooSlow or BasisMediaIssueKind.Sound ? Time.unscaledTime + NoticeSeconds : float.PositiveInfinity;
+        }
+        noticeLabel.text = text;
+        notice.SetActive(shown && Time.unscaledTime < noticeUntil);
+        LayoutNotice();
+    }
+
+    private void LayoutNotice()
+    {
+        noticeRect.localScale = Vector3.one * Mathf.Min(screenWidth / NoticePixelsWide, screenHeight / NoticePixelsHigh);
+        noticeRect.localPosition = new Vector3(0f, 0f, -0.002f);
+        noticeRect.localRotation = Quaternion.identity;
+    }
+
+    private void HookLanguage()
+    {
+        if (languageHooked)
+        {
+            return;
+        }
+        languageHooked = true;
+        BasisLocalization.OnLanguageChanged += RefreshTexts;
+    }
+
+    private const float NoticePixelsWide = 640f;
+    private const float NoticePixelsHigh = 160f;
+    private const float NoticeSeconds = 10f;
+    private float noticeUntil;
+    private GameObject notice;
+    private RectTransform noticeRect;
+    private TextMeshProUGUI noticeLabel;
 
     private void ApplyAspect(float value)
     {
@@ -344,6 +411,10 @@ public sealed partial class BasisMediaClipObject : MonoBehaviour
         if (box != null) box.size = new Vector3(screenWidth, screenHeight, 0.03f);
         if (front != null) LayoutFront();
         if (back != null) LayoutBack();
+        if (notice != null)
+        {
+            LayoutNotice();
+        }
     }
 
     public void SetStatus(string status)
@@ -396,6 +467,10 @@ public sealed partial class BasisMediaClipObject : MonoBehaviour
 
     private void Update()
     {
+        if (notice != null && notice.activeSelf && Time.unscaledTime >= noticeUntil)
+        {
+            notice.SetActive(false);
+        }
         if (removeArmed && Time.unscaledTime > removeArmedUntil) DisarmRemove();
         if (saveState != SaveState.Idle && saveState != SaveState.Saving && Time.unscaledTime > saveStateUntil)
         {
@@ -687,6 +762,10 @@ public sealed partial class BasisMediaClipObject : MonoBehaviour
         HiddenLocally = !HiddenLocally;
         if (screenRenderer != null) screenRenderer.enabled = !HiddenLocally;
         if (audioCard != null) audioCard.SetActive(!HiddenLocally);
+        if (notice != null)
+        {
+            RefreshIssue();
+        }
         ApplyAudio();
         RefreshHideButton();
         RefreshLabel();

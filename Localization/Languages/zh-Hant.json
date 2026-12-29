@@ -357,6 +357,38 @@
     {
       "key": "mediaPlaylist.unavailable",
       "value": "已不再分享"
+    },
+    {
+      "key": "mediaPlayer.issue.container",
+      "value": "無法播放此類檔案。可使用 MP4 或 WebM。"
+    },
+    {
+      "key": "mediaPlayer.issue.decoderLeftOut",
+      "value": "沒有畫面：已安裝的 FFmpeg 無法播放 {0}。請安裝系統的完整 ffmpeg 套件（Fedora：libavcodec-freeworld）。"
+    },
+    {
+      "key": "mediaPlayer.issue.failed",
+      "value": "無法播放此檔案。"
+    },
+    {
+      "key": "mediaPlayer.issue.libraryMissing",
+      "value": "沒有畫面：影片需要 FFmpeg。請安裝 ffmpeg 套件並重新啟動 Basis。"
+    },
+    {
+      "key": "mediaPlayer.issue.picture",
+      "value": "沒有畫面：此處無法播放該影片格式。{0}"
+    },
+    {
+      "key": "mediaPlayer.issue.sound",
+      "value": "沒有聲音：此處無法播放該音訊格式。{0}"
+    },
+    {
+      "key": "mediaPlayer.issue.tooLarge",
+      "value": "沒有畫面：該影片大於 4096 x 2304。"
+    },
+    {
+      "key": "mediaPlayer.issue.tooSlow",
+      "value": "此裝置播放該影片速度不足，會略過部分畫面。"
     }
   ]
 }

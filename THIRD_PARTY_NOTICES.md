@@ -67,6 +67,7 @@ lifting, or whose licence differs from the MIT/Apache norm:
 | **claxon** | Apache-2.0 | FLAC audio decoding |
 | **lewton** | MIT or Apache-2.0 | Vorbis audio decoding |
 | **alac** | MIT or Apache-2.0 | Apple Lossless (ALAC) audio decoding. Built without its MPL-licensed `mp4parse` feature |
+| **zune-jpeg** | MIT, or Apache-2.0, or Zlib | Motion JPEG video decoding, for a camera's AVI files. Not on Android |
 | **retina** | MIT or Apache-2.0 | RTSP client and RTP depacketisation. Vendored, see below |
 | **matroska-demuxer** | Zlib, or MIT, or Apache-2.0 | Matroska/WebM parsing. Vendored, see below |
 | **re_mp4** | MIT | MP4 and fragmented-MP4 parsing. Vendored, see below |

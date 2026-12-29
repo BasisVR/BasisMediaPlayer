@@ -134,7 +134,9 @@ fn withheld_hardware_falls_back_reported_and_hardware_only_refuses() {
         .find(|e| e.code == EventCode::Error)
         .expect("the failure must carry its reason");
     assert!(
-        error.detail.starts_with("hardware-only decode preference:"),
+        error
+            .detail
+            .contains("video refused: hardware-only decode preference:"),
         "{}",
         error.detail
     );

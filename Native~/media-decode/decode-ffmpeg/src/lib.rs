@@ -51,6 +51,13 @@ const READY_CAP: usize = 64;
 const PIX_YUV420P: c_int = 0;
 const PIX_YUVJ420P: c_int = 12;
 const PIX_NV12: c_int = 23;
+const PIX_YUV420P10LE: c_int = 62;
+/// The largest frame a stream may ask FFmpeg to allocate: the engine's
+/// software cap. The container's size is checked before a decoder opens;
+/// this holds for the size the stream itself states.
+const MAX_PIXELS: &CStr = c"9437184";
+/// Frame threads each keep a frame, so their number is bounded.
+const THREADS: usize = 8;
 
 /// The codecs this adapter is asked for. Decoders are found by name, since
 /// FFmpeg 9 renumbered codec ids; the id comes from the decoder found.
@@ -443,6 +450,16 @@ impl Drop for Session {
     }
 }
 
+/// Sample `x` of a row of little-endian 10-bit samples, in 8 bits.
+///
+/// # Safety
+/// `row` must hold `x + 1` samples of two bytes.
+unsafe fn eight_bits(row: *const u8, x: usize) -> u8 {
+    // SAFETY: the caller's contract.
+    let value = unsafe { u16::from_le_bytes([*row.add(2 * x), *row.add(2 * x + 1)]) };
+    (value.min(1023) >> 2) as u8
+}
+
 pub struct FfVideoDecoder {
     session: Session,
     last_pts: i64,
@@ -452,14 +469,19 @@ impl FfVideoDecoder {
     /// `live` trades frame threading (several frames of latency) for slice
     /// threading and low-delay output.
     pub fn new(codec: FfCodec, live: bool) -> Result<Self, DecodeError> {
+        let count = std::thread::available_parallelism()
+            .map_or(1, |n| n.get())
+            .min(THREADS);
+        let threads = std::ffi::CString::new(count.to_string()).expect("digits");
         let options: &[(&CStr, &CStr)] = if live {
             &[
-                (c"threads", c"auto"),
+                (c"max_pixels", MAX_PIXELS),
+                (c"threads", &threads),
                 (c"thread_type", c"slice"),
                 (c"flags", c"+low_delay"),
             ]
         } else {
-            &[(c"threads", c"auto")]
+            &[(c"max_pixels", MAX_PIXELS), (c"threads", &threads)]
         };
         Ok(Self {
             session: Session::open(codec, &[], options)?,
@@ -508,18 +530,23 @@ impl FfVideoDecoder {
             self.last_pts = pts;
             let color = self.color(format);
             let mut data = vec![0u8; packed_nv12_len("FFmpeg frame", width, height)?];
+            let deep = format == PIX_YUV420P10LE;
             let (y, y_stride) = self.session.plane(0);
-            if y.is_null() || y_stride < width as isize {
+            if y.is_null() || y_stride < (width << usize::from(deep)) as isize {
                 return Err(DecodeError(
                     "FFmpeg frame without a usable luma plane".into(),
                 ));
             }
             for row in 0..height {
-                std::ptr::copy_nonoverlapping(
-                    y.offset(row as isize * y_stride),
-                    data.as_mut_ptr().add(row * width),
-                    width,
-                );
+                let from = y.offset(row as isize * y_stride);
+                let out = data.as_mut_ptr().add(row * width);
+                if deep {
+                    for x in 0..width {
+                        *out.add(x) = eight_bits(from, x);
+                    }
+                } else {
+                    std::ptr::copy_nonoverlapping(from, out, width);
+                }
             }
             let uv_out = data.as_mut_ptr().add(width * height);
             match format {
@@ -553,9 +580,25 @@ impl FfVideoDecoder {
                         }
                     }
                 }
+                PIX_YUV420P10LE => {
+                    let (u, us) = self.session.plane(1);
+                    let (v, vs) = self.session.plane(2);
+                    if u.is_null() || v.is_null() || us < width as isize || vs < width as isize {
+                        return Err(DecodeError("FFmpeg 4:2:0 frame without chroma".into()));
+                    }
+                    for row in 0..height / 2 {
+                        let u_row = u.offset(row as isize * us);
+                        let v_row = v.offset(row as isize * vs);
+                        let out = uv_out.add(row * width);
+                        for x in 0..width / 2 {
+                            *out.add(2 * x) = eight_bits(u_row, x);
+                            *out.add(2 * x + 1) = eight_bits(v_row, x);
+                        }
+                    }
+                }
                 other => {
                     return Err(DecodeError(format!(
-                        "FFmpeg pixel format {other} unsupported (8-bit 4:2:0 only)"
+                        "FFmpeg pixel format {other} unsupported (4:2:0 in 8 or 10 bits only)"
                     )));
                 }
             }

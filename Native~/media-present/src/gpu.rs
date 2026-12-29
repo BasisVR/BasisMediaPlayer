@@ -42,10 +42,18 @@ cbuffer Convert : register(b0) {
     float4 coef_r;
     float4 coef_g;
     float4 coef_b;
+    // Quarter turns clockwise, then the turned picture's size.
+    int4 turn;
 };
 
 float4 ps_main(float4 pos : SV_Position) : SV_Target {
     int2 p = int2(pos.xy);
+    if (turn.x == 1)
+        p = int2(p.y, turn.y - 1 - p.x);
+    else if (turn.x == 2)
+        p = turn.yz - 1 - p;
+    else if (turn.x == 3)
+        p = int2(turn.z - 1 - p.y, p.x);
     float4 yuv1 = float4(y_tex.Load(int3(p, 0)), uv_tex.Load(int3(p >> 1, 0)), 1.0);
     return float4(saturate(dot(yuv1, coef_r)),
                   saturate(dot(yuv1, coef_g)),
@@ -212,6 +220,26 @@ fn plane_srv_desc(
     }
 }
 
+/// The turn a frame still in the decoder's format needs: quarter turns
+/// clockwise, and the turned picture's size.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Turn {
+    pub quarters: u32,
+    pub width: u32,
+    pub height: u32,
+}
+
+/// The pass's constants: the colour coefficients, then the turn.
+fn constants(color: ColorInfo, turn: Turn) -> [[u32; 4]; 4] {
+    let c = coefficients(color).map(|row| row.map(f32::to_bits));
+    [
+        c[0],
+        c[1],
+        c[2],
+        [turn.quarters, turn.width, turn.height, 0],
+    ]
+}
+
 /// The compiled pass plus its per-frame state.
 pub(crate) struct ConvertPass {
     vs: ID3D11VertexShader,
@@ -219,7 +247,7 @@ pub(crate) struct ConvertPass {
     cbuffer: ID3D11Buffer,
     rtv: ID3D11RenderTargetView,
     textures: Option<Nv12Textures>,
-    current_color: Option<ColorInfo>,
+    current: Option<(ColorInfo, Turn)>,
     out_width: u32,
     out_height: u32,
 }
@@ -256,14 +284,14 @@ impl ConvertPass {
             )?;
 
             let cb_desc = D3D11_BUFFER_DESC {
-                ByteWidth: 48,
+                ByteWidth: 64,
                 Usage: D3D11_USAGE_DEFAULT,
                 BindFlags: D3D11_BIND_CONSTANT_BUFFER.0 as u32,
                 CPUAccessFlags: 0,
                 MiscFlags: 0,
                 StructureByteStride: 0,
             };
-            let initial = coefficients(ColorInfo::default());
+            let initial = constants(ColorInfo::default(), Turn::default());
             let init_data = D3D11_SUBRESOURCE_DATA {
                 pSysMem: initial.as_ptr() as *const c_void,
                 SysMemPitch: 0,
@@ -287,7 +315,7 @@ impl ConvertPass {
                 cbuffer: cbuffer.ok_or_else(|| PresentError("no constant buffer".into()))?,
                 rtv: rtv.ok_or_else(|| PresentError("no render target view".into()))?,
                 textures: None,
-                current_color: None,
+                current: None,
                 out_width,
                 out_height,
             })
@@ -424,36 +452,41 @@ impl ConvertPass {
 
     /// Record the conversion draw into the shared texture. The caller holds
     /// the keyed mutex across this call.
-    pub(crate) fn draw(&mut self, context: &ID3D11DeviceContext, color: ColorInfo) {
+    pub(crate) fn draw(&mut self, context: &ID3D11DeviceContext, color: ColorInfo, turn: Turn) {
         let Some(textures) = self.textures.as_ref() else {
             return;
         };
+        let (width, height) = if turn.quarters == 0 {
+            (textures.width, textures.height)
+        } else {
+            (turn.width, turn.height)
+        };
         // SAFETY: pipeline-state COM calls on live, owned objects; the
-        // constant-buffer update writes 48 bytes from a live [[f32; 4]; 3].
+        // constant-buffer update writes 64 bytes from a live [[u32; 4]; 4].
         unsafe {
-            if self.current_color != Some(color) {
-                let coef = coefficients(color);
+            if self.current != Some((color, turn)) {
+                let values = constants(color, turn);
                 context.UpdateSubresource(
                     &self.cbuffer,
                     0,
                     None,
-                    coef.as_ptr() as *const c_void,
+                    values.as_ptr() as *const c_void,
                     0,
                     0,
                 );
-                self.current_color = Some(color);
+                self.current = Some((color, turn));
             }
 
             // A frame smaller than the target leaves stale pixels outside
             // the viewport: clear first so they read as black instead.
-            if textures.width < self.out_width || textures.height < self.out_height {
+            if width < self.out_width || height < self.out_height {
                 context.ClearRenderTargetView(&self.rtv, &[0.0, 0.0, 0.0, 1.0]);
             }
             let viewport = D3D11_VIEWPORT {
                 TopLeftX: 0.0,
                 TopLeftY: 0.0,
-                Width: textures.width.min(self.out_width) as f32,
-                Height: textures.height.min(self.out_height) as f32,
+                Width: width.min(self.out_width) as f32,
+                Height: height.min(self.out_height) as f32,
                 MinDepth: 0.0,
                 MaxDepth: 1.0,
             };

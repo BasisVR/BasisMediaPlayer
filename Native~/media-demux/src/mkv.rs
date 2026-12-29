@@ -430,6 +430,7 @@ impl MkvDemuxer {
                             coded_height: height,
                             display_width: width,
                             display_height: height,
+                            quarter_turns: 0,
                             codec_private,
                         },
                     ));
@@ -501,6 +502,9 @@ impl MkvDemuxer {
         match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             self.file.next_frame(&mut self.frame)
         })) {
+            // A block that runs past the end: the writer stopped in it (a
+            // crash, a cut-off download). What came before it plays.
+            Ok(Err(matroska_demuxer::DemuxError::ElementSizeExceedsStream { .. })) => Ok(false),
             Ok(result) => result.map_err(reader_error),
             Err(_) => Err(DemuxError::Parse(
                 "matroska parser panicked on a hostile block".into(),

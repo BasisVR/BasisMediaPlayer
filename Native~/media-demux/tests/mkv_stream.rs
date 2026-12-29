@@ -630,3 +630,38 @@ fn a_file_with_only_refused_tracks_fails_with_the_reason() {
         Ok(_) => panic!("a file with nothing playable must not open"),
     }
 }
+
+/// A recording whose writer died, or half a download: what is there plays,
+/// and it ends without an error.
+#[test]
+fn a_file_cut_off_anywhere_plays_up_to_the_cut() {
+    let whole = std::fs::read(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../fixtures/mkv/h264-aac.mkv"
+    ))
+    .expect("fixture");
+    let mut most = 0;
+    for tenth in [5, 6, 7, 8, 9] {
+        for extra in 0..8 {
+            let mut bytes = whole.clone();
+            bytes.truncate(whole.len() * tenth / 10 + extra * 3);
+            let mut demuxer = MkvDemuxer::open(
+                Box::new(MemSource(bytes)),
+                DemuxLimits::default(),
+                Generation(0),
+            )
+            .expect("open");
+            let mut frames = 0;
+            loop {
+                match demuxer.next_event().expect("event") {
+                    StreamEvent::Au(_) => frames += 1,
+                    StreamEvent::Eos(_) => break,
+                    _ => {}
+                }
+            }
+            assert!(frames >= most, "{frames} at {tenth}/10, {most} before");
+            most = frames;
+        }
+    }
+    assert!(most > 100, "{most}");
+}

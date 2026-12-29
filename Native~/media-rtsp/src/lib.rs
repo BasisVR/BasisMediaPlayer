@@ -788,6 +788,7 @@ pub fn format_from(parameters: &ParametersRef<'_>) -> Option<Format> {
                 coded_height: height,
                 display_width: width,
                 display_height: height,
+                quarter_turns: 0,
                 codec_private: Vec::new(),
             })
         }

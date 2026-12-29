@@ -357,6 +357,38 @@
     {
       "key": "mediaPlaylist.unavailable",
       "value": "Ya no se comparte"
+    },
+    {
+      "key": "mediaPlayer.issue.container",
+      "value": "Este tipo de archivo no se puede reproducir. MP4 o WebM funciona."
+    },
+    {
+      "key": "mediaPlayer.issue.decoderLeftOut",
+      "value": "Sin imagen: el FFmpeg instalado no puede reproducir {0}. Instala el paquete ffmpeg completo de tu sistema (Fedora: libavcodec-freeworld)."
+    },
+    {
+      "key": "mediaPlayer.issue.failed",
+      "value": "Este archivo no se puede reproducir."
+    },
+    {
+      "key": "mediaPlayer.issue.libraryMissing",
+      "value": "Sin imagen: los vídeos necesitan FFmpeg. Instala el paquete ffmpeg y vuelve a iniciar Basis."
+    },
+    {
+      "key": "mediaPlayer.issue.picture",
+      "value": "Sin imagen: este formato de vídeo no se puede reproducir aquí. {0}"
+    },
+    {
+      "key": "mediaPlayer.issue.sound",
+      "value": "Sin sonido: este formato de audio no se puede reproducir aquí. {0}"
+    },
+    {
+      "key": "mediaPlayer.issue.tooLarge",
+      "value": "Sin imagen: este vídeo es mayor de 4096 x 2304."
+    },
+    {
+      "key": "mediaPlayer.issue.tooSlow",
+      "value": "Este dispositivo es demasiado lento para este vídeo. Se saltan imágenes."
     }
   ]
 }

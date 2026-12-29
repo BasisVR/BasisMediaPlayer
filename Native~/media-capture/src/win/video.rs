@@ -33,8 +33,6 @@ use windows::Win32::Graphics::Dxgi::Common::{
 };
 use windows::Win32::Graphics::Dxgi::IDXGIDevice;
 use windows::Win32::Graphics::Gdi::HMONITOR;
-use windows::Win32::Media::MediaFoundation::{MF_VERSION, MFSTARTUP_LITE, MFShutdown, MFStartup};
-use windows::Win32::System::Com::{COINIT_MULTITHREADED, CoInitializeEx};
 use windows::Win32::System::WinRT::Direct3D11::{
     CreateDirect3D11DeviceFromDXGIDevice, IDirect3DDxgiInterfaceAccess,
 };
@@ -50,11 +48,7 @@ const REPEAT: Duration = Duration::from_millis(500);
 const OUTPUT_COLOR_709_LIMITED: u32 = (1 << 2) | (1 << 4);
 
 pub fn run(shared: Arc<Shared>, target: Target) {
-    // SAFETY: per-thread COM and MF initialisation, balanced on exit.
-    unsafe {
-        let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
-        let _ = MFStartup(MF_VERSION, MFSTARTUP_LITE);
-    }
+    super::start_media();
     match capture(&shared, target) {
         Ok(()) => shared.update(|s| {
             if s.state != CaptureState::Error {
@@ -63,13 +57,9 @@ pub fn run(shared: Arc<Shared>, target: Target) {
         }),
         Err(e) => shared.fail(e.0),
     }
-    // SAFETY: balances the MFStartup above.
-    unsafe {
-        let _ = MFShutdown();
-    }
 }
 
-fn create_device() -> Result<(ID3D11Device, ID3D11DeviceContext), CaptureError> {
+pub(super) fn create_device() -> Result<(ID3D11Device, ID3D11DeviceContext), CaptureError> {
     let mut device = None;
     let mut context = None;
     // SAFETY: D3D11CreateDevice writes owned interfaces into the options.

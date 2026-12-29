@@ -585,6 +585,7 @@ impl Mp4Demuxer {
                 coded_height: height,
                 display_width: width,
                 display_height: height,
+                quarter_turns: stated_turn(trak),
                 codec_private,
             },
         ));
@@ -1618,6 +1619,19 @@ fn moov_reorder(track: &re_mp4::Track, trak: &re_mp4::TrakBox) -> i64 {
     stated.saturating_sub(first.composition_timestamp)
 }
 
+/// The track header's matrix as quarter turns clockwise. Phones record the
+/// sensor's picture and state the turn here. Anything that is not a plain
+/// quarter turn (a mirror, a skew, an odd angle) shows as coded.
+fn stated_turn(trak: &re_mp4::TrakBox) -> u8 {
+    let m = &trak.tkhd.matrix;
+    match (m.a.signum(), m.b.signum(), m.c.signum(), m.d.signum()) {
+        (0, 1, -1, 0) => 1,
+        (-1, 0, 0, -1) => 2,
+        (0, -1, 1, 0) => 3,
+        _ => 0,
+    }
+}
+
 /// How long a track presents for: the sum of its edits, as `tkhd` states
 /// it (8.3.2.3), where its edit list gives them lengths, else its media's
 /// own length. `mdhd` is in media time, which a B-frame track's edit list
@@ -2211,6 +2225,24 @@ mod tests {
     /// those eight bytes is the one a length check placed on the
     /// reported size lets through. The walk then steps past the end and
     /// measures what is left of the file as a negative number.
+    #[test]
+    fn the_track_matrix_is_read_as_quarter_turns() {
+        let one = 1 << 16;
+        for (matrix, turns) in [
+            ((one, 0, 0, one), 0),
+            ((0, one, -one, 0), 1),
+            ((-one, 0, 0, -one), 2),
+            ((0, -one, one, 0), 3),
+            ((-one, 0, 0, one), 0),
+            ((46341, 46341, -46341, 46341), 0),
+        ] {
+            let mut trak = re_mp4::TrakBox::default();
+            let m = &mut trak.tkhd.matrix;
+            (m.a, m.b, m.c, m.d) = matrix;
+            assert_eq!(super::stated_turn(&trak), turns, "{matrix:?}");
+        }
+    }
+
     #[test]
     fn a_sixty_four_bit_box_is_bounded_by_where_it_ends() {
         let mut bytes = header(16, b"ftyp");

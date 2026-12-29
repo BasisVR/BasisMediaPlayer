@@ -86,7 +86,7 @@ four, recording diagnostics.
 | `https://….ts` | MPEG-TS | `https://stream.vrcdn.live/live/vrcdn.live.ts` |
 | `https://….m3u8` | HLS, on-demand or live, including Low-Latency HLS | `https://stream.example/live/index.m3u8` |
 | `https://….webm`, `.mkv` | WebM or Matroska: VP9 or AV1 video, Opus audio | `https://stream.example/vod/clip.webm` |
-| `https://….avi` | AVI: H.264 or H.265 video, PCM, MP3 or AAC audio | `https://stream.example/vod/clip.avi` |
+| `https://….avi` | AVI: H.264, H.265 or Motion JPEG video, PCM, MP3 or AAC audio | `https://stream.example/vod/clip.avi` |
 | `https://….flac` `.mp3` `.aac` `.opus` `.wav` | Audio only | `https://stream.example/audio/track.flac` |
 | An absolute path | Local file (not a network share; `file://` URLs are refused) | `C:\media\clip.mp4` |
 

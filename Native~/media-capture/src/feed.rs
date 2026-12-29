@@ -145,21 +145,8 @@ fn run(shared: Arc<Shared>) {
 
 #[cfg(windows)]
 fn platform_run(shared: &Arc<Shared>) -> Result<(), CaptureError> {
-    use windows::Win32::Media::MediaFoundation::{
-        MF_VERSION, MFSTARTUP_LITE, MFShutdown, MFStartup,
-    };
-    use windows::Win32::System::Com::{COINIT_MULTITHREADED, CoInitializeEx};
-    // SAFETY: per-thread COM and MF initialisation, balanced on exit.
-    unsafe {
-        let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
-        let _ = MFStartup(MF_VERSION, MFSTARTUP_LITE);
-    }
-    let result = encode_loop(shared, crate::win::feed_encoder);
-    // SAFETY: balances the MFStartup above, after every encoder is dropped.
-    unsafe {
-        let _ = MFShutdown();
-    }
-    result
+    crate::win::start_media();
+    encode_loop(shared, crate::win::feed_encoder)
 }
 
 #[cfg(target_os = "linux")]

@@ -357,6 +357,38 @@
     {
       "key": "mediaPlaylist.unavailable",
       "value": "अब शेयर नहीं है"
+    },
+    {
+      "key": "mediaPlayer.issue.container",
+      "value": "इस प्रकार की फ़ाइल नहीं चल सकती। MP4 या WebM चलती है।"
+    },
+    {
+      "key": "mediaPlayer.issue.decoderLeftOut",
+      "value": "चित्र नहीं: इंस्टॉल किया गया FFmpeg {0} नहीं चला सकता। अपने सिस्टम का पूरा ffmpeg पैकेज इंस्टॉल करें (Fedora: libavcodec-freeworld)।"
+    },
+    {
+      "key": "mediaPlayer.issue.failed",
+      "value": "यह फ़ाइल नहीं चल सकती।"
+    },
+    {
+      "key": "mediaPlayer.issue.libraryMissing",
+      "value": "चित्र नहीं: वीडियो के लिए FFmpeg चाहिए। ffmpeg पैकेज इंस्टॉल करें और Basis फिर से शुरू करें।"
+    },
+    {
+      "key": "mediaPlayer.issue.picture",
+      "value": "चित्र नहीं: यह वीडियो फ़ॉर्मेट यहाँ नहीं चल सकता। {0}"
+    },
+    {
+      "key": "mediaPlayer.issue.sound",
+      "value": "आवाज़ नहीं: यह ऑडियो फ़ॉर्मेट यहाँ नहीं चल सकता। {0}"
+    },
+    {
+      "key": "mediaPlayer.issue.tooLarge",
+      "value": "चित्र नहीं: यह वीडियो 4096 x 2304 से बड़ा है।"
+    },
+    {
+      "key": "mediaPlayer.issue.tooSlow",
+      "value": "यह डिवाइस इस वीडियो के लिए बहुत धीमा है। कुछ चित्र छोड़े जा रहे हैं।"
     }
   ]
 }

@@ -14,6 +14,7 @@ pub enum VideoCodec {
     Vp8,
     Vp9,
     Av1,
+    Mjpeg,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -35,6 +36,10 @@ pub enum Format {
         coded_height: u32,
         display_width: u32,
         display_height: u32,
+        /// Quarter turns clockwise the container asks for before the
+        /// picture is shown (0 to 3). The sizes above are the unturned
+        /// picture's.
+        quarter_turns: u8,
         /// Codec initialisation data the decoder needs alongside the AU
         /// stream (AV1: the config OBUs from `av1C`, which hardware
         /// decoders want prepended to the first AU). Empty when the codec

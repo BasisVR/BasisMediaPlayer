@@ -357,6 +357,38 @@
     {
       "key": "mediaPlaylist.unavailable",
       "value": "Niet meer gedeeld"
+    },
+    {
+      "key": "mediaPlayer.issue.container",
+      "value": "Dit bestandstype kan niet worden afgespeeld. MP4 of WebM werkt."
+    },
+    {
+      "key": "mediaPlayer.issue.decoderLeftOut",
+      "value": "Geen beeld: de geïnstalleerde FFmpeg kan {0} niet afspelen. Installeer het volledige ffmpeg-pakket van je systeem (Fedora: libavcodec-freeworld)."
+    },
+    {
+      "key": "mediaPlayer.issue.failed",
+      "value": "Dit bestand kan niet worden afgespeeld."
+    },
+    {
+      "key": "mediaPlayer.issue.libraryMissing",
+      "value": "Geen beeld: video's hebben FFmpeg nodig. Installeer het pakket ffmpeg en start Basis opnieuw."
+    },
+    {
+      "key": "mediaPlayer.issue.picture",
+      "value": "Geen beeld: dit videoformaat kan hier niet worden afgespeeld. {0}"
+    },
+    {
+      "key": "mediaPlayer.issue.sound",
+      "value": "Geen geluid: dit audioformaat kan hier niet worden afgespeeld. {0}"
+    },
+    {
+      "key": "mediaPlayer.issue.tooLarge",
+      "value": "Geen beeld: deze video is groter dan 4096 x 2304."
+    },
+    {
+      "key": "mediaPlayer.issue.tooSlow",
+      "value": "Dit apparaat is te traag voor deze video. Beelden worden overgeslagen."
     }
   ]
 }

@@ -532,7 +532,7 @@ impl HwVideoDecoder {
             loop {
                 let ty = mf(
                     self.mft.GetOutputAvailableType(0, index),
-                    "GetOutputAvailableType (NV12 not offered?)",
+                    "no 8-bit 4:2:0 output for this video",
                 )?;
                 let subtype = mf(ty.GetGUID(&MF_MT_SUBTYPE), "get output subtype")?;
                 if subtype == MFVideoFormat_NV12 {

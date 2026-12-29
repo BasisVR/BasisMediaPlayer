@@ -464,6 +464,22 @@ fn every_index_form_seeks_the_same() {
 }
 
 #[test]
+fn motion_jpeg_opens_and_every_picture_is_a_key_one() {
+    let bytes = std::fs::read(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../fixtures/mjpeg/pcm-160x90.avi"
+    ))
+    .expect("fixture");
+    let mut demuxer = open(bytes);
+    assert!(demuxer.take_refusals().is_empty());
+    demuxer
+        .seek(MediaTime::from_micros(1_400_000), Generation(1))
+        .expect("seek");
+    let run = drain(demuxer.as_mut());
+    assert_eq!(run.video.len(), 45 - 21);
+}
+
+#[test]
 fn an_unsupported_video_codec_is_refused_and_audio_still_plays() {
     let streams = [
         Stream {
@@ -471,7 +487,7 @@ fn an_unsupported_video_codec_is_refused_and_audio_still_plays() {
             scale: 1,
             rate: 25,
             sample_size: 0,
-            format: build::bitmap(64, 48, b"MJPG"),
+            format: build::bitmap(64, 48, b"CVID"),
         },
         Stream {
             kind: b"auds",
@@ -485,7 +501,7 @@ fn an_unsupported_video_codec_is_refused_and_audio_still_plays() {
     let bytes = build::avi(&streams, &chunks, Index::Relative);
     let mut demuxer = open(bytes);
     let refusals = demuxer.take_refusals();
-    assert!(refusals.iter().any(|r| r.contains("MJPG")), "{refusals:?}");
+    assert!(refusals.iter().any(|r| r.contains("CVID")), "{refusals:?}");
     assert!(demuxer.video_track().is_none());
     let run = drain(demuxer.as_mut());
     assert_eq!(run.audio.len(), 1);
@@ -496,9 +512,9 @@ fn an_unsupported_video_codec_is_refused_and_audio_still_plays() {
         DemuxLimits::default(),
         Generation(0),
     ) {
-        Err(DemuxError::Refused(why)) => assert!(why.contains("MJPG"), "{why}"),
+        Err(DemuxError::Refused(why)) => assert!(why.contains("CVID"), "{why}"),
         Err(e) => panic!("unexpected error {e}"),
-        Ok(_) => panic!("an MJPEG-only AVI opened"),
+        Ok(_) => panic!("a Cinepak-only AVI opened"),
     }
 }
 

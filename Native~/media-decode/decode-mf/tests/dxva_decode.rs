@@ -50,6 +50,7 @@ fn video_track(fixture: &str, expect: VideoCodec) -> Track {
                     coded_height,
                     display_width,
                     display_height,
+                    quarter_turns: _,
                     codec_private,
                 },
             ) => {

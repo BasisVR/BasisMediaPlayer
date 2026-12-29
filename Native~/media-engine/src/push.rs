@@ -155,6 +155,7 @@ impl PushFeed {
                 coded_height: height,
                 display_width: width,
                 display_height: height,
+                quarter_turns: 0,
                 codec_private: Vec::new(),
             };
             if let Err(outcome) = self.send(StreamEvent::Format(VIDEO_TRACK, format)) {

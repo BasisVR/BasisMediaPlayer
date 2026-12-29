@@ -4,13 +4,32 @@ mod sources;
 mod video;
 mod wine;
 
-use std::sync::Arc;
+use std::sync::{Arc, Once};
 use std::thread::JoinHandle;
+
+use windows::Win32::Media::MediaFoundation::{MF_VERSION, MFSTARTUP_LITE, MFStartup};
+use windows::Win32::System::Com::{COINIT_MULTITHREADED, CoIncrementMTAUsage, CoInitializeEx};
 
 use crate::{CaptureError, Shared, SourceInfo};
 
 pub(crate) use sources::{Target, resolve};
 pub(crate) use video::feed_encoder;
+
+/// COM for this thread, and Media Foundation for the process. The latter is
+/// never shut down: a hardware encoder's own threads outlive it for a moment,
+/// and neither the platform nor the driver may be unloaded under them.
+pub(crate) fn start_media() {
+    static STARTED: Once = Once::new();
+    // SAFETY: plain FFI. A repeated or mismatched CoInitializeEx is harmless,
+    // and the MTA reference is kept for the life of the process by design.
+    unsafe {
+        let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
+        STARTED.call_once(|| {
+            let _ = CoIncrementMTAUsage();
+            let _ = MFStartup(MF_VERSION, MFSTARTUP_LITE);
+        });
+    }
+}
 
 pub fn sources() -> Vec<SourceInfo> {
     if wine::detected() {

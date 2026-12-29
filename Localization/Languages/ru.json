@@ -357,6 +357,38 @@
     {
       "key": "mediaPlaylist.unavailable",
       "value": "Больше не доступен"
+    },
+    {
+      "key": "mediaPlayer.issue.container",
+      "value": "Этот тип файла не воспроизводится. Подойдёт MP4 или WebM."
+    },
+    {
+      "key": "mediaPlayer.issue.decoderLeftOut",
+      "value": "Нет изображения: установленный FFmpeg не воспроизводит {0}. Установите полный пакет ffmpeg вашей системы (Fedora: libavcodec-freeworld)."
+    },
+    {
+      "key": "mediaPlayer.issue.failed",
+      "value": "Этот файл не воспроизводится."
+    },
+    {
+      "key": "mediaPlayer.issue.libraryMissing",
+      "value": "Нет изображения: для видео нужен FFmpeg. Установите пакет ffmpeg и перезапустите Basis."
+    },
+    {
+      "key": "mediaPlayer.issue.picture",
+      "value": "Нет изображения: этот формат видео здесь не воспроизводится. {0}"
+    },
+    {
+      "key": "mediaPlayer.issue.sound",
+      "value": "Нет звука: этот формат аудио здесь не воспроизводится. {0}"
+    },
+    {
+      "key": "mediaPlayer.issue.tooLarge",
+      "value": "Нет изображения: видео больше 4096 x 2304."
+    },
+    {
+      "key": "mediaPlayer.issue.tooSlow",
+      "value": "Это устройство слишком медленное для этого видео. Кадры пропускаются."
     }
   ]
 }

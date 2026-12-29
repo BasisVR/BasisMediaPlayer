@@ -1488,12 +1488,12 @@ impl<R: Read + Seek> MatroskaFile<R> {
         )?
         .ok_or(DemuxError::ElementNotFound(ElementId::Tracks))?;
 
-        let mut cue_points = try_parse_top_element_collection::<_, CuePoint>(
+        let mut cue_points = unless_cut_off(try_parse_top_element_collection::<_, CuePoint>(
             &mut file,
             &seek_head,
             ElementId::Cues,
             ElementId::CuePoint,
-        )?;
+        ))?;
 
         if let Some(cue_points) = cue_points.as_mut() {
             cue_points
@@ -1501,19 +1501,19 @@ impl<R: Read + Seek> MatroskaFile<R> {
                 .for_each(|p| p.track_position.cluster_position += segment_data_offset);
         }
 
-        let chapters = try_parse_top_element_collection::<_, EditionEntry>(
+        let chapters = unless_cut_off(try_parse_top_element_collection::<_, EditionEntry>(
             &mut file,
             &seek_head,
             ElementId::Chapters,
             ElementId::EditionEntry,
-        )?;
+        ))?;
 
-        let tags = try_parse_top_element_collection::<_, Tag>(
+        let tags = unless_cut_off(try_parse_top_element_collection::<_, Tag>(
             &mut file,
             &seek_head,
             ElementId::Tags,
             ElementId::Tag,
-        )?;
+        ))?;
 
         seek_to_first_cluster(&mut file, &seek_head)?;
 
@@ -2126,6 +2126,16 @@ where
         }
     }
     Ok(children)
+}
+
+/// An index or a tag list the seek head places past the end of the file is
+/// one the file does not have: the frames before the cut still play.
+fn unless_cut_off<T>(result: Result<Option<T>>) -> Result<Option<T>> {
+    match result {
+        Err(DemuxError::ElementSizeExceedsStream { .. }) => Ok(None),
+        Err(DemuxError::IoError(e)) if e.kind() == std::io::ErrorKind::UnexpectedEof => Ok(None),
+        result => result,
+    }
 }
 
 fn seek_to_first_cluster<R: Read + Seek>(

@@ -11,6 +11,7 @@ mod playable;
 mod pool;
 mod present;
 mod push;
+mod rotate;
 mod route;
 mod sink;
 mod sync;
@@ -420,6 +421,7 @@ impl Session {
             clock_playing: AtomicBool::new(false),
             audio_ring_generation: AtomicU64::new(pipeline::NO_GENERATION),
             decode_preference: request.decode_preference,
+            quarter_turns: AtomicU32::new(0),
             presented_generation: AtomicU64::new(pipeline::NO_GENERATION),
             presented_pts_us: AtomicI64::new(i64::MIN),
             shown_generation: AtomicU64::new(pipeline::NO_GENERATION),
@@ -434,6 +436,7 @@ impl Session {
             generation_start_us: AtomicI64::new(0),
             seek_fed: AtomicU64::new(0),
             seek_taken: AtomicU64::new(0),
+            video_formats_taken: AtomicU64::new(0),
             captions: Mutex::new(std::collections::VecDeque::new()),
             user_data: Mutex::new(pipeline::UserDataRing::default()),
             audio_tracks: Mutex::new(Vec::new()),

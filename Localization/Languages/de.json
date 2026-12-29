@@ -357,6 +357,38 @@
     {
       "key": "mediaPlaylist.unavailable",
       "value": "Nicht mehr geteilt"
+    },
+    {
+      "key": "mediaPlayer.issue.container",
+      "value": "Dieser Dateityp kann nicht abgespielt werden. MP4 oder WebM funktioniert."
+    },
+    {
+      "key": "mediaPlayer.issue.decoderLeftOut",
+      "value": "Kein Bild: Das installierte FFmpeg kann {0} nicht abspielen. Installiere das vollständige ffmpeg-Paket deines Systems (Fedora: libavcodec-freeworld)."
+    },
+    {
+      "key": "mediaPlayer.issue.failed",
+      "value": "Diese Datei kann nicht abgespielt werden."
+    },
+    {
+      "key": "mediaPlayer.issue.libraryMissing",
+      "value": "Kein Bild: Videos brauchen FFmpeg. Installiere das Paket ffmpeg und starte Basis neu."
+    },
+    {
+      "key": "mediaPlayer.issue.picture",
+      "value": "Kein Bild: Dieses Videoformat kann hier nicht abgespielt werden. {0}"
+    },
+    {
+      "key": "mediaPlayer.issue.sound",
+      "value": "Kein Ton: Dieses Audioformat kann hier nicht abgespielt werden. {0}"
+    },
+    {
+      "key": "mediaPlayer.issue.tooLarge",
+      "value": "Kein Bild: Dieses Video ist größer als 4096 x 2304."
+    },
+    {
+      "key": "mediaPlayer.issue.tooSlow",
+      "value": "Dieses Gerät ist zu langsam für dieses Video. Bilder werden übersprungen."
     }
   ]
 }

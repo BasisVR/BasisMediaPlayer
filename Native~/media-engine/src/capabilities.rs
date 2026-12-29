@@ -48,7 +48,7 @@ pub struct VideoCap {
     /// 0 = unstated. Hardware routes state measured ceilings (the DXVA
     /// resolution-ladder walk on Windows, the Quest MediaCodecList
     /// figures on Android); software routes state the policy ceiling
-    /// (1920/1088/60) the engine enforces.
+    /// (1920/1088/60) a CPU is expected to keep up with.
     pub max_width: u32,
     pub max_height: u32,
     pub max_fps: u32,
@@ -67,16 +67,17 @@ pub struct TransportCap {
     pub note: Option<String>,
 }
 
-/// A software route's entry. It states the enforced ceiling so resolvers
-/// rank against the same numbers the engine refuses on.
+/// A software route's entry. It states what a CPU decodes in step, so a
+/// resolver with a choice does not pick 2160p for it; a source of one size
+/// is opened up to the routes' own cap.
 #[cfg(not(target_os = "android"))]
 fn software_video(codec: &str) -> VideoCap {
     VideoCap {
         codec: codec.into(),
         route: Route::Software,
-        max_width: crate::route::SOFTWARE_CAP_WIDTH,
-        max_height: crate::route::SOFTWARE_CAP_HEIGHT,
-        max_fps: crate::route::SOFTWARE_CAP_FPS as u32,
+        max_width: 1920,
+        max_height: 1088,
+        max_fps: 60,
     }
 }
 

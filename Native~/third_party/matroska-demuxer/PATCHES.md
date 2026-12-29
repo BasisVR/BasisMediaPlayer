@@ -3,7 +3,7 @@
 A copy of the `matroska-demuxer` crate (Zlib OR MIT OR Apache-2.0, see the
 LICENSE files), applied through `[patch.crates-io]` in the workspace root. The
 lockfile is dropped. The source matches the crates.io release apart from three
-seek changes in `src/lib.rs` and the size ceilings:
+seek changes in `src/lib.rs`, the size ceilings and the cut-off files:
 
 - `seek_broad_phase`: `CueRelativePosition` is resolved against the data offset
   of the cluster the cue point names. The release resolves it against the first
@@ -27,6 +27,9 @@ seek changes in `src/lib.rs` and the size ceilings:
   stream length the reader reports, which over a network is the server's
   word, so a file of a few bytes stating a terabyte aborts the process on the
   allocation.
+- `unless_cut_off`: cues, chapters or tags that the seek head places past the
+  end of the file are left out, so a file cut off in the middle opens. The
+  release refuses it.
 
 `MkvDemuxer` uses `seek_to_cue_point` and sets the frame ceiling to its
 access-unit limit. Each change is a candidate for an upstream report or pull

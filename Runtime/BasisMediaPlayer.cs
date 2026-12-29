@@ -296,6 +296,49 @@ public partial class BasisMediaPlayer : MonoBehaviour, IBasisPcmSource
     /// nothing to say. <see cref="State"/> tells the two apart.</summary>
     public string LastErrorMessage { get; private set; }
 
+    /// <summary>What a viewer should know about the current source: its picture
+    /// or sound left out, too slow, or not playable.</summary>
+    public BasisMediaIssueKind Issue { get; private set; }
+
+    /// <summary><see cref="Issue"/> changed.</summary>
+    public event Action OnIssueChanged;
+
+    string _issueDetail;
+    int _slowReports;
+
+    /// <summary><see cref="Issue"/> in the viewer's language; empty without one.</summary>
+    public string IssueText()
+    {
+        if (Issue == BasisMediaIssueKind.None)
+        {
+            return string.Empty;
+        }
+        return BasisLocalization.Get(BasisMediaIssue.Key(Issue), BasisMediaIssue.Format(_issueDetail)).TrimEnd();
+    }
+
+    void NoteIssue(BasisMediaIssueKind kind, string detail)
+    {
+        if (kind <= Issue)
+        {
+            return;
+        }
+        Issue = kind;
+        _issueDetail = detail;
+        OnIssueChanged?.Invoke();
+    }
+
+    void ClearIssue()
+    {
+        _slowReports = 0;
+        _issueDetail = null;
+        if (Issue == BasisMediaIssueKind.None)
+        {
+            return;
+        }
+        Issue = BasisMediaIssueKind.None;
+        OnIssueChanged?.Invoke();
+    }
+
     /// <summary>Seeks the engine has acted on, landed or refused. Once it
     /// moves past the count read when seeking, the position can be from that
     /// seek's timeline rather than the one it left.</summary>
@@ -1983,6 +2026,7 @@ public partial class BasisMediaPlayer : MonoBehaviour, IBasisPcmSource
         ReleaseSession();
         State = BmState.Idle;
         LastErrorMessage = null;
+        ClearIssue();
         // The per-session engine readings describe a session that no longer
         // exists. The open path clears them only after `bm_session_open`
         // succeeds. Without this, a close, or an open that fails before that
@@ -2477,7 +2521,14 @@ public partial class BasisMediaPlayer : MonoBehaviour, IBasisPcmSource
                 // The snapshot carries only a number; the reason travels in
                 // these two events.
                 if (events[i].Code == (uint)BmEventCode.Error || events[i].Code == (uint)BmEventCode.CodecRefused)
+                {
                     LastErrorMessage = detail.StartsWith("mediaPlayer.web.", StringComparison.Ordinal) ? BasisLocalization.Get(detail) : detail;
+                    NoteIssue(BasisMediaIssue.Classify(detail), detail);
+                }
+                if (events[i].Code == (uint)BmEventCode.LateVideoSkip && ++_slowReports == BasisMediaIssue.SlowReports)
+                {
+                    NoteIssue(BasisMediaIssueKind.TooSlow, detail);
+                }
                 if (events[i].Code == (uint)BmEventCode.Seek && events[i].Stage == (uint)BmStage.Demux)
                 {
                     long targetUs = ParseSeekTargetUs(detail);

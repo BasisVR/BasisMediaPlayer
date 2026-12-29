@@ -7,44 +7,37 @@
 //! Routing honours the user's decode preference: hardware with fallback
 //! (the default), hardware only, or software only. A route the platform
 //! does not have is a typed refusal. Software routes also enforce a
-//! performance cap, refusing content over 1080p60 coded pixel rate instead
-//! of overloading a CPU that has no hardware path.
+//! size cap, refusing pictures larger than any CPU route should hold in
+//! memory.
 
 use crate::DecodePreference;
 use media_decode::{AudioDecoder, VideoDecoder};
 
-/// The software-route cap: coded pixel rate ≤ 1920 × 1088 × 60
-/// (~125 Mpx/s, so 1080p with macroblock padding passes). Where no frame
-/// rate is stated, the gate is dimensions alone (≤1920×1088). With a rate,
-/// the budget form admits cost-equivalent shapes such as 1440p30.
+/// The software-route cap: the coded picture's area and its longest side,
+/// so a portrait picture passes like the same picture on its side. It
+/// bounds the memory a frame takes; no demuxer states a frame rate, and a
+/// CPU too slow for its stream skips to keyframes (`LateVideoSkip`).
 /// Android's routes are all platform MediaCodec and sit outside the gate.
 #[cfg(not(target_os = "android"))]
-pub const SOFTWARE_CAP_WIDTH: u32 = 1920;
+pub const SOFTWARE_CAP_WIDTH: u32 = 4096;
 #[cfg(not(target_os = "android"))]
-pub const SOFTWARE_CAP_HEIGHT: u32 = 1088;
-#[cfg(not(target_os = "android"))]
-pub const SOFTWARE_CAP_FPS: u64 = 60;
+pub const SOFTWARE_CAP_HEIGHT: u32 = 2304;
 
 /// Whether a software decode route accepts content of this coded shape.
 #[cfg(not(target_os = "android"))]
-pub fn software_cap_allows(width: u32, height: u32, fps: Option<u32>) -> bool {
-    match fps {
-        Some(fps) => {
-            u64::from(width) * u64::from(height) * u64::from(fps)
-                <= u64::from(SOFTWARE_CAP_WIDTH) * u64::from(SOFTWARE_CAP_HEIGHT) * SOFTWARE_CAP_FPS
-        }
-        None => width <= SOFTWARE_CAP_WIDTH && height <= SOFTWARE_CAP_HEIGHT,
-    }
+pub fn software_cap_allows(width: u32, height: u32) -> bool {
+    width.max(height) <= SOFTWARE_CAP_WIDTH
+        && u64::from(width) * u64::from(height)
+            <= u64::from(SOFTWARE_CAP_WIDTH) * u64::from(SOFTWARE_CAP_HEIGHT)
 }
 
 #[cfg(not(target_os = "android"))]
 fn software_cap_check(width: u32, height: u32) -> Result<(), media_decode::DecodeError> {
-    // No demuxer states a frame rate, so only the dimensions arm applies.
-    if software_cap_allows(width, height, None) {
+    if software_cap_allows(width, height) {
         Ok(())
     } else {
         Err(media_decode::DecodeError(format!(
-            "software decode routes accept up to {SOFTWARE_CAP_WIDTH}x{SOFTWARE_CAP_HEIGHT}@{SOFTWARE_CAP_FPS}; \
+            "software decode routes accept up to {SOFTWARE_CAP_WIDTH}x{SOFTWARE_CAP_HEIGHT}; \
              this stream is {width}x{height}"
         )))
     }
@@ -139,6 +132,28 @@ pub fn open_video_decoder(
     Ok(route)
 }
 
+/// Motion JPEG decodes in process on every desktop: no system decoder is
+/// asked, and there is no hardware route.
+#[cfg(not(target_os = "android"))]
+fn open_mjpeg(
+    coded_width: u32,
+    coded_height: u32,
+    preference: DecodePreference,
+) -> Result<VideoRoute, media_decode::DecodeError> {
+    if preference == DecodePreference::HardwareOnly {
+        return Err(media_decode::DecodeError(
+            "hardware-only decode preference: no hardware route for Motion JPEG".into(),
+        ));
+    }
+    software_cap_check(coded_width, coded_height)?;
+    Ok(VideoRoute {
+        decoder: Box::new(decode_sw::SwMjpegDecoder::new(coded_width, coded_height)?),
+        label: "Motion JPEG",
+        fallback: None,
+        decode_device: None,
+    })
+}
+
 #[cfg(windows)]
 fn route_video_decoder(
     codec: media_demux::VideoCodec,
@@ -151,12 +166,15 @@ fn route_video_decoder(
     use decode_mf::{HwCodec, HwVideoDecoder};
     use media_demux::VideoCodec;
 
+    if codec == VideoCodec::Mjpeg {
+        return open_mjpeg(coded_width, coded_height, preference);
+    }
     let hw_codec = match codec {
         VideoCodec::H264 => Some(HwCodec::H264),
         VideoCodec::H265 => Some(HwCodec::H265),
         VideoCodec::Vp9 => Some(HwCodec::Vp9),
         VideoCodec::Av1 => Some(HwCodec::Av1),
-        VideoCodec::Vp8 => None,
+        VideoCodec::Vp8 | VideoCodec::Mjpeg => None,
     };
 
     // Hardware first unless the user opted out. Construction checks both
@@ -200,7 +218,7 @@ fn route_video_decoder(
             ));
         }
         VideoCodec::Vp8 => return Err(media_decode::DecodeError(NO_VP8.into())),
-        VideoCodec::H264 | VideoCodec::Vp9 | VideoCodec::Av1 => {}
+        VideoCodec::H264 | VideoCodec::Vp9 | VideoCodec::Av1 | VideoCodec::Mjpeg => {}
     }
 
     // Software: the direct route under software-only, a reported fallback
@@ -262,6 +280,7 @@ fn open_windows_software(
         },
         VideoCodec::H265 => Err(media_decode::DecodeError(NO_SOFTWARE_HEVC.into())),
         VideoCodec::Vp8 => Err(media_decode::DecodeError(NO_VP8.into())),
+        VideoCodec::Mjpeg => open_mjpeg(coded_width, coded_height, DecodePreference::SoftwareOnly),
     }
 }
 
@@ -298,6 +317,11 @@ fn route_video_decoder(
         VideoCodec::Vp9 => VideoMime::Vp9,
         VideoCodec::Vp8 => VideoMime::Vp8,
         VideoCodec::Av1 => VideoMime::Av1,
+        VideoCodec::Mjpeg => {
+            return Err(media_decode::DecodeError(
+                "video codec 'Motion JPEG' is not supported on this platform".into(),
+            ));
+        }
     };
     let decoder = McVideoDecoder::new(mime, coded_width, coded_height, live, codec_private)?;
     Ok(VideoRoute {
@@ -323,6 +347,9 @@ fn route_video_decoder(
     use decode_sw::SwAv1Decoder;
     use decode_vt::{VtAcceleration, VtCodec, VtVideoDecoder, hardware_decode_supported};
     use media_demux::VideoCodec;
+    if codec == VideoCodec::Mjpeg {
+        return open_mjpeg(coded_width, coded_height, preference);
+    }
     let vt = match codec {
         VideoCodec::H264 => VtCodec::H264,
         VideoCodec::H265 => VtCodec::H265,
@@ -340,7 +367,7 @@ fn route_video_decoder(
                 "hardware-only decode preference: no hardware AV1 route on this platform".into(),
             ));
         }
-        VideoCodec::Vp9 | VideoCodec::Vp8 => {
+        VideoCodec::Vp9 | VideoCodec::Vp8 | VideoCodec::Mjpeg => {
             return Err(media_decode::DecodeError(
                 "no VP9/VP8 decode path (platform ceiling)".into(),
             ));
@@ -383,12 +410,13 @@ fn route_video_decoder(
 ) -> Result<VideoRoute, media_decode::DecodeError> {
     use decode_sw::SwAv1Decoder;
     use media_demux::VideoCodec;
-    if preference == DecodePreference::HardwareOnly {
+    if preference == DecodePreference::HardwareOnly && codec != VideoCodec::Mjpeg {
         return Err(media_decode::DecodeError(
             "hardware-only decode preference: no hardware video route on this platform".into(),
         ));
     }
     match codec {
+        VideoCodec::Mjpeg => open_mjpeg(coded_width, coded_height, preference),
         VideoCodec::Av1 => {
             software_cap_check(coded_width, coded_height)?;
             Ok(VideoRoute {
@@ -561,16 +589,25 @@ mod tests {
     use super::software_cap_allows;
 
     #[test]
-    fn software_cap_budget_form() {
-        // At or under the 1080p60 pixel-rate budget.
-        assert!(software_cap_allows(1920, 1088, Some(60)));
-        assert!(software_cap_allows(1920, 1080, Some(60)));
-        assert!(software_cap_allows(2560, 1440, Some(30))); // ~110 Mpx/s
-        assert!(software_cap_allows(1280, 720, Some(120)));
-        // Over budget: 1440p60, 4K at any rate, 1080p120.
-        assert!(!software_cap_allows(2560, 1440, Some(60)));
-        assert!(!software_cap_allows(3840, 2160, Some(30)));
-        assert!(!software_cap_allows(1920, 1088, Some(120)));
+    fn software_cap_is_the_same_either_way_round() {
+        for (w, h) in [
+            (1920, 1088),
+            (2560, 1440),
+            (3840, 2160),
+            (4096, 2304),
+            (720, 1280),
+        ] {
+            assert!(
+                software_cap_allows(w, h) && software_cap_allows(h, w),
+                "{w}x{h}"
+            );
+        }
+        for (w, h) in [(4098, 2), (4096, 2306), (7680, 4320), (u32::MAX, u32::MAX)] {
+            assert!(
+                !software_cap_allows(w, h) && !software_cap_allows(h, w),
+                "{w}x{h}"
+            );
+        }
     }
 
     /// A software route for over-cap content refuses before any decoder is
@@ -580,8 +617,8 @@ mod tests {
     fn software_route_refuses_over_cap_content() {
         let err = super::open_video_decoder(
             media_demux::VideoCodec::H264,
-            3840,
-            2160,
+            7680,
+            4320,
             false,
             crate::DecodePreference::SoftwareOnly,
             &[],
@@ -633,15 +670,5 @@ mod tests {
             err.0,
             "video codec 'VP8' is not supported (supported: H.264, H.265, VP9, AV1)"
         );
-    }
-
-    #[test]
-    fn software_cap_dims_only_when_fps_unstated() {
-        assert!(software_cap_allows(1920, 1088, None));
-        assert!(software_cap_allows(1920, 1080, None));
-        assert!(software_cap_allows(640, 360, None));
-        assert!(!software_cap_allows(2560, 1440, None));
-        assert!(!software_cap_allows(3840, 2160, None));
-        assert!(!software_cap_allows(1921, 1080, None));
     }
 }

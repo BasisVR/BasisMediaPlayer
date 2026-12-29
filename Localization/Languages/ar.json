@@ -357,6 +357,38 @@
     {
       "key": "mediaPlaylist.unavailable",
       "value": "لم تعد مشاركته متاحة"
+    },
+    {
+      "key": "mediaPlayer.issue.container",
+      "value": "لا يمكن تشغيل هذا النوع من الملفات. يعمل MP4 أو WebM."
+    },
+    {
+      "key": "mediaPlayer.issue.decoderLeftOut",
+      "value": "لا توجد صورة: لا يمكن لـ FFmpeg المثبت تشغيل {0}. ثبّت حزمة ffmpeg الكاملة لنظامك (Fedora: libavcodec-freeworld)."
+    },
+    {
+      "key": "mediaPlayer.issue.failed",
+      "value": "لا يمكن تشغيل هذا الملف."
+    },
+    {
+      "key": "mediaPlayer.issue.libraryMissing",
+      "value": "لا توجد صورة: تحتاج الفيديوهات إلى FFmpeg. ثبّت حزمة ffmpeg ثم أعد تشغيل Basis."
+    },
+    {
+      "key": "mediaPlayer.issue.picture",
+      "value": "لا توجد صورة: لا يمكن تشغيل تنسيق الفيديو هذا هنا. {0}"
+    },
+    {
+      "key": "mediaPlayer.issue.sound",
+      "value": "لا يوجد صوت: لا يمكن تشغيل تنسيق الصوت هذا هنا. {0}"
+    },
+    {
+      "key": "mediaPlayer.issue.tooLarge",
+      "value": "لا توجد صورة: هذا الفيديو أكبر من 4096 x 2304."
+    },
+    {
+      "key": "mediaPlayer.issue.tooSlow",
+      "value": "هذا الجهاز بطيء جدًا لهذا الفيديو. يتم تخطي بعض الصور."
     }
   ]
 }

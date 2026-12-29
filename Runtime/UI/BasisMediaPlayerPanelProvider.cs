@@ -26,6 +26,7 @@ public partial class BasisMediaPlayerPanelProvider : BasisMenuActionProvider<Bas
     public override string Title => StaticTitle;
     public override string IconAddress => AddressableAssets.Sprites.Camera;
     public override int Order => 8;
+    public override BasisMenuGroup MenuGroup => BasisMenuGroup.World;
     public override bool Hidden => BasisMediaPlayerRegistry.Count == 0;
 
     private BasisMenuPanel _panel;
@@ -186,6 +187,8 @@ public partial class BasisMediaPlayerPanelProvider : BasisMenuActionProvider<Bas
         _selector = PanelDropdown.CreateNew(PanelDropdown.DropdownStyles.EntryNoLabel, PickerColumn);
         _selector.ShareTitleKey = "mediaPlayer.selector";
         _selector.Descriptor.SetSize(new Vector2(60, 80));
+        // The column is as tall as the page and would hand the picker all the height that is left over.
+        _selector.Descriptor.Layout.flexibleHeight = 0f;
         _selector.transform.SetSiblingIndex(0);
         FitToNavColumn(_selector.Descriptor, releaseControlSlot: false);
         _selector.OnValueChanged = _ => OnSelectionChanged();
@@ -1137,7 +1140,7 @@ public partial class BasisMediaPlayerPanelProvider : BasisMenuActionProvider<Bas
         BmState status = _activePlayer.State;
         bool dormant = BasisMediaSessionGovernor.IsDormant(_activePlayer);
         int err = _activePlayer.ErrorCode;
-        string errText = _activePlayer.LastErrorMessage;
+        string errText = _activePlayer.Issue != BasisMediaIssueKind.None ? _activePlayer.IssueText() : _activePlayer.LastErrorMessage;
         Vector2Int size = _activePlayer.VideoSize;
         int posSec = (int)_activePlayer.PositionSeconds;
         int durSec = (int)_activePlayer.DurationSeconds;
