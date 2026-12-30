@@ -25,7 +25,7 @@ public sealed partial class BasisMediaClipObject : MonoBehaviour
     private const float UiRefreshSeconds = 0.1f;
     private const float SeekHoldSeconds = 3f;
     private const float RemoveConfirmSeconds = 4f;
-    private const float SaveLabelSeconds = 2.5f;
+    private const float SaveFailedSeconds = 4f;
     private const string EyeIconAddress = "Packages/com.basis.sdk/Textures/Runtime/eye-outline.png";
     private const string EyeOffIconAddress = "Packages/com.basis.sdk/Textures/Runtime/eye-off-outline.png";
 
@@ -472,7 +472,7 @@ public sealed partial class BasisMediaClipObject : MonoBehaviour
             notice.SetActive(false);
         }
         if (removeArmed && Time.unscaledTime > removeArmedUntil) DisarmRemove();
-        if (saveState != SaveState.Idle && saveState != SaveState.Saving && Time.unscaledTime > saveStateUntil)
+        if (saveState == SaveState.Failed && Time.unscaledTime > saveStateUntil)
         {
             saveState = SaveState.Idle;
             RefreshSaveButton();
@@ -791,7 +791,7 @@ public sealed partial class BasisMediaClipObject : MonoBehaviour
     {
         if (this == null) return;
         saveState = ok ? SaveState.Saved : SaveState.Failed;
-        saveStateUntil = Time.unscaledTime + SaveLabelSeconds;
+        saveStateUntil = Time.unscaledTime + SaveFailedSeconds;
         RefreshSaveButton();
     }
 

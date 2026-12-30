@@ -11,7 +11,7 @@ use matroska_demuxer::{Frame, MatroskaFile, TrackType};
 use media_clock::{Generation, MediaTime};
 
 use crate::avc::{self, AvcConfig};
-use crate::source::ByteSource;
+use crate::source::{ByteSource, ReadBudget};
 use crate::{
     Au, AudioCodec, AudioTrackInfo, DemuxError, DemuxLimits, DemuxOptions, Demuxer, EosReason,
     Format, StreamEvent, TrackId, VideoCodec, push_note,
@@ -25,14 +25,12 @@ use crate::{
 /// input). Two budgets turn that into a typed refusal: a hard cap on
 /// end-of-source reads (a legit parse hits EOF a handful of times) and a
 /// served-bytes budget sized to the file (a legit walk serves each byte a
-/// few times).
+/// few times in one pass; a seek renews the budget).
 struct SourceIo {
     src: Box<dyn ByteSource>,
     pos: u64,
     len: Option<u64>,
-    served: u64,
-    served_budget: u64,
-    eof_reads: u32,
+    budget: ReadBudget,
     /// Two-block read cache: the EBML walk issues thousands of tiny reads
     /// and revisits regions across SeekHead/Cues jumps; over a ranged HTTP
     /// source a jump backwards or far ahead costs a fresh request and a TLS
@@ -40,7 +38,6 @@ struct SourceIo {
     cache: [(u64, Vec<u8>); 2],
 }
 
-const EOF_READ_CAP: u32 = 1024;
 const CACHE_BLOCK: u64 = 256 * 1024;
 
 /// Bounds on the two EBML *float* fields the walker forwards unfiltered.
@@ -80,12 +77,7 @@ impl SourceIo {
             .read_at(self.pos, buf)
             .map_err(std::io::Error::other)?;
         if n == 0 {
-            self.eof_reads += 1;
-            if self.eof_reads > EOF_READ_CAP {
-                return Err(std::io::Error::other(
-                    "matroska read budget: end-of-source loop",
-                ));
-            }
+            self.budget.end_of_source()?;
         }
         Ok(n)
     }
@@ -130,22 +122,12 @@ impl Read for SourceIo {
         let offset = (self.pos - start) as usize;
         if offset >= data.len() {
             // Past the cached (short, end-of-source) block: end of source.
-            self.eof_reads += 1;
-            if self.eof_reads > EOF_READ_CAP {
-                return Err(std::io::Error::other(
-                    "matroska read budget: end-of-source loop",
-                ));
-            }
+            self.budget.end_of_source()?;
             return Ok(0);
         }
         let n = buf.len().min(data.len() - offset);
         buf[..n].copy_from_slice(&data[offset..offset + n]);
-        self.served += n as u64;
-        if self.served > self.served_budget {
-            return Err(std::io::Error::other(
-                "matroska read budget: served bytes exceeded",
-            ));
-        }
+        self.budget.serve(n)?;
         self.pos += n as u64;
         Ok(n)
     }
@@ -189,6 +171,7 @@ struct SelectedAudio {
 
 pub struct MkvDemuxer {
     file: MatroskaFile<SourceIo>,
+    budget: ReadBudget,
     generation: Generation,
     /// Nanoseconds per Matroska tick.
     scale_ns: u64,
@@ -252,16 +235,17 @@ impl MkvDemuxer {
         options: &DemuxOptions,
     ) -> Result<Self, DemuxError> {
         let len = src.size().map_err(DemuxError::Source)?;
-        let served_budget = limits
-            .max_metadata_bytes
-            .saturating_add(len.unwrap_or(0).saturating_mul(8));
+        let budget = ReadBudget::new(
+            "matroska",
+            limits
+                .max_metadata_bytes
+                .saturating_add(len.unwrap_or(0).saturating_mul(8)),
+        );
         let io = SourceIo {
             src,
             pos: 0,
             len,
-            served: 0,
-            served_budget,
-            eof_reads: 0,
+            budget: budget.clone(),
             cache: [(u64::MAX, Vec::new()), (u64::MAX, Vec::new())],
         };
         let mut file = MatroskaFile::open(io).map_err(reader_error)?;
@@ -279,6 +263,7 @@ impl MkvDemuxer {
 
         let mut this = Self {
             file,
+            budget,
             generation,
             scale_ns,
             duration,
@@ -582,6 +567,7 @@ impl Demuxer for MkvDemuxer {
         // third_party/matroska-demuxer/PATCHES.md): cue-relative offsets
         // resolved against the right cluster, landing on the cue point
         // (a keyframe) at or before the target.
+        self.budget.renew();
         let ticks = (target.as_micros().max(0) as u64).saturating_mul(1000) / self.scale_ns.max(1);
         self.file
             .seek_to_cue_point(ticks)

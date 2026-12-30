@@ -5,6 +5,8 @@
 //! source the tests and fuzz targets drive.
 
 use std::io::{Read, Seek, SeekFrom};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 /// Errors cross the seam as boxed source errors; the engine downcasts to
 /// the concrete I/O error for categorisation.
@@ -50,6 +52,57 @@ impl ByteSource for Box<dyn ByteSource> {
 
     fn read_at(&mut self, offset: u64, buf: &mut [u8]) -> Result<usize, SourceError> {
         (**self).read_at(offset, buf)
+    }
+}
+
+/// Bounds on what a container walker reads: a cap on reads at the end of
+/// the source and a served-bytes budget. They hold for one pass. Every seek
+/// the engine asks for starts a new one ([`ReadBudget::renew`]), so a file
+/// that is played in a loop or scrubbed never runs out, while a layout that
+/// sends the walker in circles still does.
+#[derive(Clone)]
+pub(crate) struct ReadBudget {
+    walker: &'static str,
+    limit: u64,
+    served: Arc<AtomicU64>,
+    eof_reads: Arc<AtomicU64>,
+}
+
+const EOF_READ_CAP: u64 = 1024;
+
+impl ReadBudget {
+    pub fn new(walker: &'static str, limit: u64) -> Self {
+        Self {
+            walker,
+            limit,
+            served: Arc::default(),
+            eof_reads: Arc::default(),
+        }
+    }
+
+    pub fn renew(&self) {
+        self.served.store(0, Ordering::Relaxed);
+        self.eof_reads.store(0, Ordering::Relaxed);
+    }
+
+    pub fn serve(&self, bytes: usize) -> std::io::Result<()> {
+        let before = self.served.fetch_add(bytes as u64, Ordering::Relaxed);
+        self.check(before + bytes as u64 <= self.limit, "served bytes exceeded")
+    }
+
+    pub fn end_of_source(&self) -> std::io::Result<()> {
+        let before = self.eof_reads.fetch_add(1, Ordering::Relaxed);
+        self.check(before < EOF_READ_CAP, "end-of-source loop")
+    }
+
+    fn check(&self, within: bool, what: &str) -> std::io::Result<()> {
+        if within {
+            return Ok(());
+        }
+        Err(std::io::Error::other(format!(
+            "{} read budget: {what}",
+            self.walker
+        )))
     }
 }
 

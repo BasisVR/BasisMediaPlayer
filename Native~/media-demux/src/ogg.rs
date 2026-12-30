@@ -16,6 +16,7 @@ use media_clock::{Generation, MediaTime};
 use ogg::PacketReader;
 
 use crate::artwork;
+use crate::source::ReadBudget;
 use crate::vorbis_timing::VorbisTiming;
 use crate::{
     Artwork, Au, AudioCodec, ByteSource, DemuxError, DemuxLimits, Demuxer, EosReason, Format,
@@ -36,12 +37,8 @@ struct SourceIo {
     src: Box<dyn ByteSource>,
     pos: u64,
     len: Option<u64>,
-    served: u64,
-    served_budget: u64,
-    eof_reads: u32,
+    budget: ReadBudget,
 }
-
-const EOF_READ_CAP: u32 = 1024;
 
 impl Read for SourceIo {
     fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
@@ -50,17 +47,9 @@ impl Read for SourceIo {
             .read_at(self.pos, buf)
             .map_err(std::io::Error::other)?;
         if n == 0 {
-            self.eof_reads += 1;
-            if self.eof_reads > EOF_READ_CAP {
-                return Err(std::io::Error::other("ogg read budget: end-of-source loop"));
-            }
+            self.budget.end_of_source()?;
         } else {
-            self.served += n as u64;
-            if self.served > self.served_budget {
-                return Err(std::io::Error::other(
-                    "ogg read budget: served bytes exceeded",
-                ));
-            }
+            self.budget.serve(n)?;
         }
         self.pos += n as u64;
         Ok(n)
@@ -184,6 +173,7 @@ fn next_packet_of(reader: &mut PacketReader<SourceIo>, serial: u32) -> Result<Ve
 
 pub struct OggDemuxer {
     reader: PacketReader<SourceIo>,
+    budget: ReadBudget,
     generation: Generation,
     serial: u32,
     codec: Codec,
@@ -226,16 +216,17 @@ impl OggDemuxer {
             _ => Vec::new(),
         };
         let seekable = len.is_some();
-        let served_budget = limits
-            .max_metadata_bytes
-            .saturating_add(len.unwrap_or(0).saturating_mul(8));
+        let budget = ReadBudget::new(
+            "ogg",
+            limits
+                .max_metadata_bytes
+                .saturating_add(len.unwrap_or(0).saturating_mul(8)),
+        );
         let io = SourceIo {
             src,
             pos: 0,
             len,
-            served: 0,
-            served_budget,
-            eof_reads: 0,
+            budget: budget.clone(),
         };
         let mut reader = PacketReader::new(io);
         let mut notes = Vec::new();
@@ -355,6 +346,7 @@ impl OggDemuxer {
             .map(|(_, granule)| *granule);
         Ok(Self {
             reader,
+            budget,
             generation,
             serial,
             codec,
@@ -576,6 +568,7 @@ impl Demuxer for OggDemuxer {
         if !self.seekable {
             return Err(DemuxError::Unsupported("seek on a streaming Ogg source"));
         }
+        self.budget.renew();
         let rate = i64::from(self.sample_rate);
         let at = target.as_micros().max(0).saturating_mul(rate) / 1_000_000;
         let goal = at.saturating_add(self.pre_skip).max(0) as u64;

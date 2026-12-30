@@ -665,3 +665,38 @@ fn a_file_cut_off_anywhere_plays_up_to_the_cut() {
     }
     assert!(most > 100, "{most}");
 }
+
+/// Played in a loop or scrubbed: every pass is allowed what the first was,
+/// so the read budget never ends one early.
+#[test]
+fn a_file_played_again_and_again_never_runs_out_of_its_read_budget() {
+    let bytes = std::fs::read(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../fixtures/mkv/h264-aac.mkv"
+    ))
+    .expect("fixture");
+    let limits = DemuxLimits {
+        max_metadata_bytes: 0,
+        ..DemuxLimits::default()
+    };
+    let mut demuxer =
+        MkvDemuxer::open(Box::new(MemSource(bytes)), limits, Generation(0)).expect("open");
+    let mut first = None;
+    for pass in 1..=30 {
+        let mut frames = 0;
+        loop {
+            match demuxer
+                .next_event()
+                .unwrap_or_else(|e| panic!("pass {pass}: {e}"))
+            {
+                StreamEvent::Au(_) => frames += 1,
+                StreamEvent::Eos(_) => break,
+                _ => {}
+            }
+        }
+        assert_eq!(*first.get_or_insert(frames), frames, "pass {pass}");
+        demuxer
+            .seek(media_clock::MediaTime::ZERO, Generation(pass))
+            .unwrap_or_else(|e| panic!("seek {pass}: {e}"));
+    }
+}

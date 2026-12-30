@@ -4,8 +4,8 @@
 
 use media_clock::{Generation, MediaTime};
 use media_demux::{
-    Au, AudioCodec, ContainerKind, DemuxError, DemuxLimits, Format, MemSource, StreamEvent,
-    open_auto, sniff_container,
+    Au, AudioCodec, ContainerKind, DemuxError, DemuxLimits, Demuxer, Format, MemSource,
+    StreamEvent, open_auto, sniff_container,
 };
 
 fn fixture(name: &str) -> Vec<u8> {
@@ -1329,5 +1329,41 @@ fn audio_only_mp4_seeks_land_on_the_packet_before_the_target() {
                 "{name}: seek to {target_us} us landed {short} us short"
             );
         }
+    }
+}
+
+/// Played in a loop or scrubbed: every pass is allowed what the first was,
+/// so the read budget never ends one early.
+#[test]
+fn a_file_played_again_and_again_never_runs_out_of_its_read_budget() {
+    let bytes = std::fs::read(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../fixtures/sine-48k-stereo.opus"
+    ))
+    .expect("fixture");
+    let limits = DemuxLimits {
+        max_metadata_bytes: 0,
+        ..DemuxLimits::default()
+    };
+    let mut demuxer =
+        media_demux::OggDemuxer::open(Box::new(MemSource(bytes)), limits, Generation(0))
+            .expect("open");
+    let mut first = None;
+    for pass in 1..=30 {
+        let mut frames = 0;
+        loop {
+            match demuxer
+                .next_event()
+                .unwrap_or_else(|e| panic!("pass {pass}: {e}"))
+            {
+                StreamEvent::Au(_) => frames += 1,
+                StreamEvent::Eos(_) => break,
+                _ => {}
+            }
+        }
+        assert_eq!(*first.get_or_insert(frames), frames, "pass {pass}");
+        demuxer
+            .seek(media_clock::MediaTime::ZERO, Generation(pass))
+            .unwrap_or_else(|e| panic!("seek {pass}: {e}"));
     }
 }
